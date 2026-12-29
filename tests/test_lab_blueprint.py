@@ -47,7 +47,7 @@ def test_lab_compose_is_internal_and_hardened() -> None:
     build = service["build"]
     context = (COMPOSE_PATH.parent / build["context"]).resolve()
     dockerfile = (context / build["dockerfile"]).resolve()
-    assert dockerfile == ROOT / "packages" / "beesecure-sandbox" / "Dockerfile"
+    assert dockerfile == ROOT / "packages" / "optimus-prime-sandbox" / "Dockerfile"
 
     flattened = list(_walk(compose))
     assert not any(isinstance(item, dict) and "volumes" in item for item in flattened)

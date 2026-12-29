@@ -4,7 +4,7 @@ services:
   optimus-prime:
     build:
       context: ../..
-      dockerfile: packages/beesecure-sandbox/Dockerfile
+      dockerfile: packages/optimus-prime-sandbox/Dockerfile
     user: "10001:10001"
     read_only: true
     cap_drop:

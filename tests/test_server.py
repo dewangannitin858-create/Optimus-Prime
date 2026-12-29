@@ -1,7 +1,7 @@
 import json
 import secrets
 
-from beesecure_server import APIApplication, RateLimiter, verify_bearer_token
+from optimus_prime_server import APIApplication, RateLimiter, verify_bearer_token
 
 TOKEN = secrets.token_urlsafe(48)
 

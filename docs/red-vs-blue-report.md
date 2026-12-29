@@ -1,8 +1,8 @@
-# Optimus-Prime (formerly BeeSecure): Round 1 Red-vs-Blue Hardening Report
+# Optimus-Prime: Round 1 Red-vs-Blue Hardening Report
 
-This historical report preserves the BeeSecure-era package names and recorded
-Round 1 results. Those internal module identifiers remain unchanged in
-Optimus-Prime for compatibility and audit traceability.
+This historical report preserves recorded Round 1 results and commit context.
+Active package paths use the current names; historical test IDs and results are
+unchanged.
 
 Scope: static review of package/configuration and adversarial pytest cases
 using temporary files, mocks, and loopback-only HTTP. No reference programs or

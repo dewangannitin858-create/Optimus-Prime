@@ -1,7 +1,6 @@
 # Optimus-Prime Air-Gapped Red-vs-Blue Lab Blueprint
 
-This guide is for Optimus-Prime (formerly BeeSecure); internal Python package
-names remain unchanged for compatibility.
+This guide documents the Optimus-Prime isolated lab blueprint.
 
 This is a blueprint for later authorized defensive testing, not a claim that
 the container was built or executed. The supplied Compose network is an

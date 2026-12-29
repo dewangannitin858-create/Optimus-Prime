@@ -6,9 +6,9 @@ from typing import Any
 
 MAX_CONFIG_BYTES = 16 * 1024
 EXPECTED_GRAPHS = {
-    "sentinel": "beesecure_langgraph.nodes:sentinel_agent_node",
-    "containment": "beesecure_langgraph.nodes:containment_node",
-    "auto_patcher": "beesecure_langgraph.nodes:auto_patcher_node",
+    "sentinel": "optimus_prime_langgraph.nodes:sentinel_agent_node",
+    "containment": "optimus_prime_langgraph.nodes:containment_node",
+    "auto_patcher": "optimus_prime_langgraph.nodes:auto_patcher_node",
 }
 
 
@@ -33,7 +33,7 @@ def validate_graph_config(config: Any) -> dict[str, Any]:
 
 
 def load_graph_config(path: str | Path | None = None) -> dict[str, Any]:
-    config_path = Path(path) if path is not None else Path(__file__).with_name("beesecure_graph.json")
+    config_path = Path(path) if path is not None else Path(__file__).with_name("optimus_prime_graph.json")
     try:
         if config_path.stat().st_size > MAX_CONFIG_BYTES:
             raise ValueError("graph configuration exceeds the maximum permitted size")

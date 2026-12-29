@@ -1,9 +1,9 @@
 playbook:
-  id: BEE-NORM-001
+  id: OPT-NORM-001
   name: "Normal Security Baseline Audit"
   level: "NORMAL"
   target_os: ["windows", "linux", "macos"]
-  engine: "BeeSecure-Sentinel-v1"
+  engine: "Optimus-Prime-Sentinel-v1"
 
 keywords:
   - code: "AUDIT_PORTS"

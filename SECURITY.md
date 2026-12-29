@@ -2,7 +2,7 @@
 
 ## Scope & Defensive-Only Statement
 
-**Optimus-Prime (formerly BeeSecure)** is a defensive, local-first security
+**Optimus-Prime** is a defensive, local-first security
 diagnostics and hardening project. It is **not** an offensive exploitation
 framework, payload generator, or malware toolkit.
 

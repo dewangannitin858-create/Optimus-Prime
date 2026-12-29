@@ -31,7 +31,7 @@ def _safe_label(value: str) -> str:
 
 @dataclass(frozen=True)
 class DecoyResponder:
-    service_label: str = "BeeSecure decoy"
+    service_label: str = "Optimus-Prime decoy"
 
     def respond(self, request_label: str) -> dict[str, str]:
         if not isinstance(request_label, str) or len(request_label) > 128:
@@ -59,7 +59,7 @@ class TarpitLogger:
             raise ValueError("max_events must be a positive integer")
         if window_seconds <= 0:
             raise ValueError("window_seconds must be positive")
-        self._logger = logger or logging.getLogger("beesecure.deception")
+        self._logger = logger or logging.getLogger("optimus-prime.deception")
         self._max_events = max_events
         self._window_seconds = window_seconds
         self._clock = clock

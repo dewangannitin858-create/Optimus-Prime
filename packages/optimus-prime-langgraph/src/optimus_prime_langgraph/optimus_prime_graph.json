@@ -1,0 +1,8 @@
+{
+  "multitask_strategy": "interrupt",
+  "graphs": {
+    "sentinel": "optimus_prime_langgraph.nodes:sentinel_agent_node",
+    "containment": "optimus_prime_langgraph.nodes:containment_node",
+    "auto_patcher": "optimus_prime_langgraph.nodes:auto_patcher_node"
+  }
+}

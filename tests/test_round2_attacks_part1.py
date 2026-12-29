@@ -13,16 +13,16 @@ from typing import Any
 import pytest
 import yaml
 
-import beesecure_cli.__main__ as cli_entry
-import beesecure_cli.diagnostics as cli
-import beesecure_litellm.router as llm_router
-from beesecure_langgraph.nodes import (
+import optimus_prime_cli.__main__ as cli_entry
+import optimus_prime_cli.diagnostics as cli
+import optimus_prime_litellm.router as llm_router
+from optimus_prime_langgraph.nodes import (
     auto_patcher_node,
     containment_node,
     sentinel_agent_node,
 )
-from beesecure_litellm.router import MAX_RESPONSE_BYTES, OllamaRouter
-from beesecure_skillogy import PlaybookError, load_playbook
+from optimus_prime_litellm.router import MAX_RESPONSE_BYTES, OllamaRouter
+from optimus_prime_skillogy import PlaybookError, load_playbook
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAYBOOK_PATH = ROOT / "playbooks" / "normal-audit.yaml"
@@ -49,8 +49,8 @@ def _router_with_open(monkeypatch: pytest.MonkeyPatch, opener: object) -> Ollama
 # Skillogy: 15 independent parser and path-boundary probes.
 def test_ATK_001_nested_duplicate_yaml_keys_rejected(tmp_path: Path) -> None:
     text = _playbook_text().replace(
-        "  id: BEE-NORM-001",
-        "  id: BEE-NORM-001\n  id: SHADOWED-ID",
+        "  id: OPT-NORM-001",
+        "  id: OPT-NORM-001\n  id: SHADOWED-ID",
         1,
     )
     path = _write_playbook(tmp_path, text)
@@ -101,7 +101,7 @@ def test_ATK_005_python_object_tags_are_never_constructed(tmp_path: Path) -> Non
 def test_ATK_006_utf8_bom_is_handled_without_schema_bypass(tmp_path: Path) -> None:
     path = _write_playbook(tmp_path, "\ufeff" + _playbook_text())
     document = load_playbook(path.name, playbooks_dir=path.parent)
-    assert document["playbook"]["id"] == "BEE-NORM-001"
+    assert document["playbook"]["id"] == "OPT-NORM-001"
 
 
 def test_ATK_007_null_and_control_bytes_are_rejected(tmp_path: Path) -> None:
@@ -349,7 +349,7 @@ def test_ATK_030_firewall_locale_and_cli_json_output_are_bounded(
             "results": [{"check": "VERIFY_FIREWALL", "status": "active", "read_only": True}],
         },
     )
-    monkeypatch.setattr(sys, "argv", ["beesecure", "--json"])
+    monkeypatch.setattr(sys, "argv", ["optimus-prime", "--json"])
     assert cli_entry.main() == 0
     output = capsys.readouterr().out
     assert "\x1b" not in output
@@ -412,7 +412,7 @@ def test_ATK_038_oversized_observation_string_is_rejected() -> None:
 
 
 def test_ATK_039_malformed_or_unsafe_graph_config_is_rejected() -> None:
-    from beesecure_langgraph.config import validate_graph_config
+    from optimus_prime_langgraph.config import validate_graph_config
 
     with pytest.raises(ValueError):
         validate_graph_config({"multitask_strategy": "continue", "graphs": {}})
@@ -421,7 +421,7 @@ def test_ATK_039_malformed_or_unsafe_graph_config_is_rejected() -> None:
 
 
 def test_ATK_040_interrupt_and_approval_never_enable_side_effects() -> None:
-    from beesecure_langgraph.config import load_graph_config
+    from optimus_prime_langgraph.config import load_graph_config
 
     config = load_graph_config()
     assert config["multitask_strategy"] == "interrupt"

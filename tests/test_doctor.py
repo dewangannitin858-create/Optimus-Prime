@@ -1,6 +1,6 @@
 import hashlib
 
-from beesecure_doctor import create_hash_baseline, verify_hash_baseline
+from optimus_prime_doctor import create_hash_baseline, verify_hash_baseline
 
 
 def test_hash_baseline_reports_matching_and_changed_files(tmp_path) -> None:

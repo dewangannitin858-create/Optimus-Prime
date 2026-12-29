@@ -162,7 +162,7 @@ def create_server(
     application = APIApplication(api_token, limiter)
 
     class RequestHandler(BaseHTTPRequestHandler):
-        server_version = "BeeSecure"
+        server_version = "Optimus-Prime"
         sys_version = ""
 
         def do_POST(self) -> None:

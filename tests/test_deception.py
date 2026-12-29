@@ -1,7 +1,7 @@
 import json
 import logging
 
-from beesecure_deception import DecoyResponder, TarpitLogger
+from optimus_prime_deception import DecoyResponder, TarpitLogger
 
 
 def test_decoy_responder_sanitizes_labels() -> None:
@@ -11,7 +11,7 @@ def test_decoy_responder_sanitizes_labels() -> None:
 
 
 def test_tarpit_logger_emits_structured_event(caplog) -> None:
-    logger = logging.getLogger("test.beesecure.deception")
+    logger = logging.getLogger("test.optimus-prime.deception")
     with caplog.at_level(logging.INFO, logger=logger.name):
         event = TarpitLogger(logger).record("connection_seen", source_label="local client")
     decoded = json.loads(caplog.records[0].message)

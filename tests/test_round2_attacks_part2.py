@@ -14,16 +14,16 @@ from typing import Any
 
 import pytest
 
-import beesecure_doctor.doctor as doctor_module
-import beesecure_server.api as server_api
-from beesecure_deception import DecoyResponder, TarpitLogger
-from beesecure_doctor import (
+import optimus_prime_doctor.doctor as doctor_module
+import optimus_prime_server.api as server_api
+from optimus_prime_deception import DecoyResponder, TarpitLogger
+from optimus_prime_doctor import (
     append_audit_event,
     create_hash_baseline,
     verify_audit_log,
 )
-from beesecure_doctor.audit_log import MAX_AUDIT_BYTES
-from beesecure_server import APIApplication, RateLimiter, create_server, verify_bearer_token
+from optimus_prime_doctor.audit_log import MAX_AUDIT_BYTES
+from optimus_prime_server import APIApplication, RateLimiter, create_server, verify_bearer_token
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -274,7 +274,6 @@ def test_ATK_066_security_headers_and_errors_suppress_paths_and_traces() -> None
         assert headers.get("x-frame-options") == "DENY"
         assert headers.get("referrer-policy") == "no-referrer"
         assert b"Traceback" not in body
-        assert b"BeeSecure" not in body
         assert b"Optimus-Prime" not in body
         error = server_api.APIApplication(token).dispatch(
             path="/../../private/path",
@@ -521,7 +520,7 @@ def test_ATK_088_canonical_hash_and_external_checkpoint_detect_full_rewrite(
     tmp_path: Path,
 ) -> None:
     try:
-        from beesecure_doctor.audit_log import (
+        from optimus_prime_doctor.audit_log import (
             export_audit_checkpoint,
             verify_audit_checkpoint,
         )
@@ -548,14 +547,14 @@ def test_ATK_088_canonical_hash_and_external_checkpoint_detect_full_rewrite(
 def _compose() -> tuple[str, dict[str, Any]]:
     import yaml
 
-    sandbox = ROOT / "packages" / "beesecure-sandbox"
+    sandbox = ROOT / "packages" / "optimus-prime-sandbox"
     compose_text = (sandbox / "docker-compose.yml").read_text(encoding="utf-8")
     data = yaml.safe_load(compose_text)
     return compose_text, data["services"]["optimus-prime"]
 
 
 def test_ATK_089_sandbox_image_uses_nonroot_user() -> None:
-    dockerfile = (ROOT / "packages" / "beesecure-sandbox" / "Dockerfile").read_text(
+    dockerfile = (ROOT / "packages" / "optimus-prime-sandbox" / "Dockerfile").read_text(
         encoding="utf-8"
     )
     assert re.search(r"(?m)^USER\s+(?!root\b)\S+", dockerfile)
@@ -602,7 +601,7 @@ def test_ATK_096_sandbox_does_not_mount_docker_socket() -> None:
 
 def test_ATK_097_dockerignore_excludes_secrets_and_repository_metadata() -> None:
     ignore = (
-        ROOT / "packages" / "beesecure-sandbox" / ".dockerignore"
+        ROOT / "packages" / "optimus-prime-sandbox" / ".dockerignore"
     ).read_text(encoding="utf-8")
     for excluded in (".env", ".git", "secrets"):
         assert excluded in ignore

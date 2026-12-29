@@ -3,7 +3,7 @@ from contextlib import contextmanager
 
 import pytest
 
-from beesecure_litellm import DEFAULT_OLLAMA_URL, OllamaRouter
+from optimus_prime_litellm import DEFAULT_OLLAMA_URL, OllamaRouter
 
 
 def test_router_defaults_to_loopback_only() -> None:
@@ -26,7 +26,7 @@ def test_unavailable_local_model_uses_explicit_offline_fallback(
             yield
 
     monkeypatch.setattr(
-        "beesecure_litellm.router.urllib.request.build_opener",
+        "optimus_prime_litellm.router.urllib.request.build_opener",
         lambda *args, **kwargs: FailedOpener(),
     )
 

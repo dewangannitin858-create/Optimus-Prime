@@ -1,6 +1,6 @@
 # Optimus-Prime
 
-**Optimus-Prime (formerly BeeSecure)** is a local-first defensive diagnostics
+**Optimus-Prime** is a local-first defensive diagnostics
 and security-hardening project. It provides bounded checks and safety-focused
 interfaces; it is not an offensive exploitation framework.
 
@@ -19,10 +19,9 @@ python -m pip install -e ".[dev]"
 optimus-prime --playbook normal-audit.yaml --host 127.0.0.1 --json
 ```
 
-The `beesecure` console command remains available as a backward-compatible
-alias. Diagnostics are restricted to loopback and are read-only. Containment
-and patch-planning interfaces keep `dry_run=True`; approval alone never
-performs a side effect. Deep and Extreme are intentionally inert stubs.
+Diagnostics are restricted to loopback and are read-only. Containment and
+patch-planning interfaces keep `dry_run=True`; approval alone never performs a
+side effect. Deep and Extreme are intentionally inert stubs.
 
 ## Security boundaries
 
@@ -34,15 +33,14 @@ performs a side effect. Deep and Extreme are intentionally inert stubs.
   mounts, or Docker socket.
 - Audit-log checkpoints contain a record count and head SHA-256. Store trusted
   checkpoints independently off-host; storing one beside its log cannot detect
-  a full local rewrite. See [audit_log.py](packages/beesecure-doctor/src/beesecure_doctor/audit_log.py).
+  a full local rewrite. See [audit_log.py](packages/optimus-prime-doctor/src/optimus_prime_doctor/audit_log.py).
 - No telemetry, tracking, or external LLM fallback is configured.
 
-## Legacy internal package names
+## Package identities
 
-Python module folders and imports intentionally retain the historical
-`beesecure-*` / `beesecure_*` names for compatibility and audit traceability.
-The distribution, console command, documentation, and public project identity
-use `optimus-prime`.
+Package folders, Python modules/imports, distribution metadata, console
+command, and public documentation use `optimus-prime` / `optimus_prime`
+identifiers.
 
 ## Verification and policy
 

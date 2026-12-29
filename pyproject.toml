@@ -10,8 +10,7 @@ requires-python = ">=3.12"
 dependencies = ["PyYAML==6.0.3"]
 
 [project.scripts]
-beesecure = "beesecure_cli.__main__:main"
-optimus-prime = "beesecure_cli.__main__:main"
+optimus-prime = "optimus_prime_cli.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/dewangannitin858-create/Optimus-Prime"
@@ -24,27 +23,27 @@ dev = ["pytest==9.2.0"]
 
 [tool.setuptools.packages.find]
 where = [
-    "packages/beesecure-skillogy/src",
-    "packages/beesecure-cli/src",
-    "packages/beesecure-langgraph/src",
-    "packages/beesecure-litellm/src",
-    "packages/beesecure-sandbox/src",
-    "packages/beesecure-deception/src",
-    "packages/beesecure-doctor/src",
-    "packages/beesecure-server/src",
+    "packages/optimus-prime-skillogy/src",
+    "packages/optimus-prime-cli/src",
+    "packages/optimus-prime-langgraph/src",
+    "packages/optimus-prime-litellm/src",
+    "packages/optimus-prime-sandbox/src",
+    "packages/optimus-prime-deception/src",
+    "packages/optimus-prime-doctor/src",
+    "packages/optimus-prime-server/src",
 ]
-include = ["beesecure_*"]
+include = ["optimus_prime_*"]
 
 [tool.pytest.ini_options]
 pythonpath = [
-    "packages/beesecure-skillogy/src",
-    "packages/beesecure-cli/src",
-    "packages/beesecure-langgraph/src",
-    "packages/beesecure-litellm/src",
-    "packages/beesecure-sandbox/src",
-    "packages/beesecure-deception/src",
-    "packages/beesecure-doctor/src",
-    "packages/beesecure-server/src",
+    "packages/optimus-prime-skillogy/src",
+    "packages/optimus-prime-cli/src",
+    "packages/optimus-prime-langgraph/src",
+    "packages/optimus-prime-litellm/src",
+    "packages/optimus-prime-sandbox/src",
+    "packages/optimus-prime-deception/src",
+    "packages/optimus-prime-doctor/src",
+    "packages/optimus-prime-server/src",
 ]
 testpaths = ["tests"]
 addopts = ["-ra"]

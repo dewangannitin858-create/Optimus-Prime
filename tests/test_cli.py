@@ -1,7 +1,7 @@
 import pytest
 
-from beesecure_cli.diagnostics import validate_host, verify_firewall
-from beesecure_server import create_server
+from optimus_prime_cli.diagnostics import validate_host, verify_firewall
+from optimus_prime_server import create_server
 
 
 @pytest.mark.parametrize("host", ["127.0.0.1", "::1", "localhost"])
@@ -20,12 +20,12 @@ def test_rejects_non_loopback_or_injected_hosts(host: str) -> None:
 
 
 def test_verify_firewall_handles_permission_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("beesecure_cli.diagnostics._firewall_command", lambda: ["firewall-tool"])
+    monkeypatch.setattr("optimus_prime_cli.diagnostics._firewall_command", lambda: ["firewall-tool"])
 
     def fail_with_permission(*args: object, **kwargs: object) -> None:
         raise PermissionError("access denied")
 
-    monkeypatch.setattr("beesecure_cli.diagnostics.subprocess.run", fail_with_permission)
+    monkeypatch.setattr("optimus_prime_cli.diagnostics.subprocess.run", fail_with_permission)
     result = verify_firewall()
     assert result["status"] == "permission_denied"
     assert result["read_only"] is True
@@ -34,9 +34,9 @@ def test_verify_firewall_handles_permission_error(monkeypatch: pytest.MonkeyPatc
 def test_verify_firewall_does_not_confuse_inactive_with_active(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("beesecure_cli.diagnostics._firewall_command", lambda: ["firewall-tool"])
+    monkeypatch.setattr("optimus_prime_cli.diagnostics._firewall_command", lambda: ["firewall-tool"])
     result = type("Result", (), {"returncode": 0, "stdout": "Status: inactive", "stderr": ""})()
-    monkeypatch.setattr("beesecure_cli.diagnostics.subprocess.run", lambda *args, **kwargs: result)
+    monkeypatch.setattr("optimus_prime_cli.diagnostics.subprocess.run", lambda *args, **kwargs: result)
     assert verify_firewall()["status"] == "inactive_or_unknown"
 
 

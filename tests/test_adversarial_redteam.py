@@ -15,15 +15,15 @@ from pathlib import Path
 import pytest
 import yaml
 
-import beesecure_cli.diagnostics as cli_diagnostics
-import beesecure_server.api as server_api
-from beesecure_cli.__main__ import main as cli_main
-from beesecure_deception import DecoyResponder, TarpitLogger
-from beesecure_doctor import create_hash_baseline, verify_hash_baseline
-from beesecure_langgraph.nodes import sentinel_agent_node
-from beesecure_litellm.router import MAX_RESPONSE_BYTES, OllamaRouter
-from beesecure_server import APIApplication, RateLimiter, create_server, verify_bearer_token
-from beesecure_skillogy import PlaybookError, load_playbook
+import optimus_prime_cli.diagnostics as cli_diagnostics
+import optimus_prime_server.api as server_api
+from optimus_prime_cli.__main__ import main as cli_main
+from optimus_prime_deception import DecoyResponder, TarpitLogger
+from optimus_prime_doctor import create_hash_baseline, verify_hash_baseline
+from optimus_prime_langgraph.nodes import sentinel_agent_node
+from optimus_prime_litellm.router import MAX_RESPONSE_BYTES, OllamaRouter
+from optimus_prime_server import APIApplication, RateLimiter, create_server, verify_bearer_token
+from optimus_prime_skillogy import PlaybookError, load_playbook
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAYBOOK = ROOT / "playbooks" / "normal-audit.yaml"
@@ -209,7 +209,7 @@ def test_firewall_permission_denial_is_a_bounded_result(
 
 def test_cli_does_not_echo_terminal_injection(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
     injected = "127.0.0.1\r\n\x1b[31mFAKE-RESULT"
-    monkeypatch.setattr(sys, "argv", ["beesecure", "--host", injected])
+    monkeypatch.setattr(sys, "argv", ["optimus-prime", "--host", injected])
     with pytest.raises(SystemExit):
         cli_main()
     captured = capsys.readouterr()
@@ -440,7 +440,7 @@ def test_http_api_rejects_invalid_methods_without_server_banner() -> None:
 
 
 def test_deception_logs_are_single_line_sanitized_json(caplog) -> None:
-    logger = logging.getLogger("redteam.beesecure.deception")
+    logger = logging.getLogger("redteam.optimus-prime.deception")
     injected = 'x\r\n\x1b[31m{"forged":true}'
     with caplog.at_level(logging.INFO, logger=logger.name):
         event = TarpitLogger(logger).record("connection_seen", source_label=injected)
@@ -455,7 +455,7 @@ def test_deception_logs_are_single_line_sanitized_json(caplog) -> None:
 
 
 def test_deception_logger_bounds_event_rate_and_payload(caplog) -> None:
-    logger = logging.getLogger("redteam.beesecure.deception.rate")
+    logger = logging.getLogger("redteam.optimus-prime.deception.rate")
     tarpit = TarpitLogger(logger, max_events=2, window_seconds=60)
     with caplog.at_level(logging.INFO, logger=logger.name):
         tarpit.record("connection_seen")
@@ -530,7 +530,7 @@ def test_audit_hash_chain_detects_middle_line_tampering_and_deletion(
     tmp_path: Path,
 ) -> None:
     try:
-        from beesecure_doctor.audit_log import append_audit_event, verify_audit_log
+        from optimus_prime_doctor.audit_log import append_audit_event, verify_audit_log
     except ImportError:
         pytest.fail("tamper-evident audit log helper is missing")
 
@@ -552,7 +552,7 @@ def test_audit_hash_chain_detects_middle_line_tampering_and_deletion(
 
 
 def test_sandbox_configuration_is_nonroot_isolated_and_resource_limited() -> None:
-    sandbox = ROOT / "packages" / "beesecure-sandbox"
+    sandbox = ROOT / "packages" / "optimus-prime-sandbox"
     dockerfile = (sandbox / "Dockerfile").read_text(encoding="utf-8")
     compose = (sandbox / "docker-compose.yml").read_text(encoding="utf-8")
     compose_data = yaml.safe_load(compose)

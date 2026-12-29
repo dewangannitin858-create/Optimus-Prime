@@ -10,4 +10,4 @@ COPY --chown=10001:10001 . /app
 RUN pip install --no-cache-dir .
 USER 10001:10001
 
-CMD ["python", "-m", "beesecure_cli", "--json"]
+CMD ["python", "-m", "optimus_prime_cli", "--json"]

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from beesecure_langgraph import auto_patcher_node, containment_node
-from beesecure_langgraph.nodes import sentinel_agent_node
+from optimus_prime_langgraph import auto_patcher_node, containment_node
+from optimus_prime_langgraph.nodes import sentinel_agent_node
 
 
 @pytest.mark.parametrize("node", [containment_node, auto_patcher_node])
@@ -36,10 +36,10 @@ def test_graph_configuration_uses_interrupt_strategy() -> None:
     path = (
         Path(__file__).resolve().parents[1]
         / "packages"
-        / "beesecure-langgraph"
+        / "optimus-prime-langgraph"
         / "src"
-        / "beesecure_langgraph"
-        / "beesecure_graph.json"
+        / "optimus_prime_langgraph"
+        / "optimus_prime_graph.json"
     )
     graph = json.loads(path.read_text(encoding="utf-8"))
     assert graph["multitask_strategy"] == "interrupt"

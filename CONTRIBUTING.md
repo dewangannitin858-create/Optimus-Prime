@@ -1,6 +1,6 @@
 # Contributing to Optimus-Prime
 
-Thank you for your interest in **Optimus-Prime (formerly BeeSecure)**. To
+Thank you for your interest in **Optimus-Prime**. To
 maintain security standards and architectural quality, please follow the
 assignment and review process below.
 

@@ -1,25 +1,24 @@
 # Optimus-Prime Defensive Architecture Crosswalk
 
-Optimus-Prime (formerly BeeSecure) preserves its legacy Python module names
-(`beesecure-*` distributions and `beesecure_*` imports) for compatibility and
-audit traceability. The reference workspace currently declares three Python distributions
+Optimus-Prime uses `optimus-prime-*` distributions and `optimus_prime_*`
+imports. The reference workspace currently declares three Python distributions
 (`decepticon`, `decepticon-core`, and `decepticon-sdk`) and 21 named graphs.
 Optimus-Prime separates its defensive responsibilities into the eight
 internally named packages below; this is a functional crosswalk, not a port of
 reference source code.
 
-## Optimus-Prime package boundaries (legacy package identifiers)
+## Optimus-Prime package boundaries
 
 | Internal package identifier | Defensive responsibility |
 | --- | --- |
-| `beesecure-skillogy` | Safely load and validate local defensive playbooks. |
-| `beesecure-cli` | Run bounded, read-only checks against loopback only. |
-| `beesecure-langgraph` | Describe the defensive graph and gated simulation nodes. |
-| `beesecure-litellm` | Route prompts only to a local Ollama endpoint; no remote fallback. |
-| `beesecure-sandbox` | Supply non-root container and restrictive runtime settings. |
-| `beesecure-deception` | Format inert decoy responses and structured local logs. |
-| `beesecure-doctor` | Read startup/process information and verify file hashes. |
-| `beesecure-server` | Offer a loopback-only, authenticated, rate-limited HTTP API. |
+| `optimus-prime-skillogy` | Safely load and validate local defensive playbooks. |
+| `optimus-prime-cli` | Run bounded, read-only checks against loopback only. |
+| `optimus-prime-langgraph` | Describe the defensive graph and gated simulation nodes. |
+| `optimus-prime-litellm` | Route prompts only to a local Ollama endpoint; no remote fallback. |
+| `optimus-prime-sandbox` | Supply non-root container and restrictive runtime settings. |
+| `optimus-prime-deception` | Format inert decoy responses and structured local logs. |
+| `optimus-prime-doctor` | Read startup/process information and verify file hashes. |
+| `optimus-prime-server` | Offer a loopback-only, authenticated, rate-limited HTTP API. |
 
 ## Graph name crosswalk
 

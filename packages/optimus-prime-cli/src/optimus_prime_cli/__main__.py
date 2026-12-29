@@ -4,13 +4,13 @@ import argparse
 import json
 from typing import Any
 
-from beesecure_skillogy import PlaybookError, load_playbook
+from optimus_prime_skillogy import PlaybookError, load_playbook
 
 from .diagnostics import audit_ports, check_ssl, validate_host, verify_firewall
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run local, read-only BeeSecure checks.")
+    parser = argparse.ArgumentParser(description="Run local, read-only Optimus-Prime checks.")
     parser.add_argument("--playbook", default="normal-audit.yaml")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--ssl-host")
@@ -57,7 +57,7 @@ def main() -> int:
     if arguments.as_json:
         print(json.dumps(report, sort_keys=True))
     else:
-        print(f"BeeSecure local audit: {report['playbook_id']}")
+        print(f"Optimus-Prime local audit: {report['playbook_id']}")
         for result in report["results"]:
             print(f"{result['check']}: {result.get('status', 'complete')}")
     return 0

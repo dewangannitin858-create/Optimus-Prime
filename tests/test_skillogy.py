@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from beesecure_skillogy import PlaybookError, deep_interface, extreme_interface, load_playbook
+from optimus_prime_skillogy import PlaybookError, deep_interface, extreme_interface, load_playbook
 
 ROOT = Path(__file__).resolve().parents[1]
 
