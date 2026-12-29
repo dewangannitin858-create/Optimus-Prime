@@ -1,0 +1,8 @@
+{
+  "multitask_strategy": "interrupt",
+  "graphs": {
+    "sentinel": "beesecure_langgraph.nodes:sentinel_agent_node",
+    "containment": "beesecure_langgraph.nodes:containment_node",
+    "auto_patcher": "beesecure_langgraph.nodes:auto_patcher_node"
+  }
+}
