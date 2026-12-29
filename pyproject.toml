@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beesecure-platform"
+version = "0.1.0"
+description = "Local-first, read-only defensive security tools"
+requires-python = ">=3.13"
+dependencies = ["PyYAML>=6,<7"]
+
+[project.scripts]
+beesecure = "beesecure_cli.__main__:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = [
+    "packages/beesecure-skillogy/src",
+    "packages/beesecure-cli/src",
+    "packages/beesecure-langgraph/src",
+    "packages/beesecure-litellm/src",
+    "packages/beesecure-sandbox/src",
+    "packages/beesecure-deception/src",
+    "packages/beesecure-doctor/src",
+    "packages/beesecure-server/src",
+]
+include = ["beesecure_*"]
+
+[tool.pytest.ini_options]
+pythonpath = [
+    "packages/beesecure-skillogy/src",
+    "packages/beesecure-cli/src",
+    "packages/beesecure-langgraph/src",
+    "packages/beesecure-litellm/src",
+    "packages/beesecure-sandbox/src",
+    "packages/beesecure-deception/src",
+    "packages/beesecure-doctor/src",
+    "packages/beesecure-server/src",
+]
+testpaths = ["tests"]
+addopts = ["-ra"]

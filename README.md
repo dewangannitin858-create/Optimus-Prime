@@ -11,6 +11,22 @@
 ## 🎯 Mission
 Offensive AI agents have automated hacking. **BeeSecure** flips the battlefield by building a live, multi-agent **Autonomous Blue-Team Shield** capable of running security checks from **Normal to Extreme levels**—protected behind a Cloudflare + AWS zero-exposure architecture.
 
+## Local Defensive Client
+
+The public Python client provides bounded, read-only diagnostics. Install it
+with Python 3.13 or newer:
+
+```powershell
+python -m pip install -e ".[dev]"
+beesecure --playbook normal-audit.yaml --host 127.0.0.1 --json
+```
+
+CLI hosts are restricted to loopback addresses. The credential-check playbook
+entry is metadata only; Deep/Extreme are inert interface stubs. Containment
+and patch planning are dry-run-only, and the HTTP API binds to loopback.
+See [the defensive architecture crosswalk](docs/reverse-map.md) for package
+boundaries and safety notes.
+
 ## 🧠 Core Architecture (4 Blue-Team Agents)
 1. **Sentinel Agent** — Real-time port, process, log, and anomaly detection.
 2. **Containment Agent** — Instant isolation of suspicious routes and lateral movement.
