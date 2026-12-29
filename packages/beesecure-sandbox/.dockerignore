@@ -1,0 +1,14 @@
+.git/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+reports/
+secrets/
+*.pem
+*.key
+*.crt
+.env
+.env.*
+!.env.example
+tests/

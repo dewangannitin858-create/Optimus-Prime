@@ -1,19 +1,19 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools==80.9.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "beesecure-platform"
 version = "0.1.0"
 description = "Local-first, read-only defensive security tools"
-requires-python = ">=3.13"
-dependencies = ["PyYAML>=6,<7"]
+requires-python = ">=3.12"
+dependencies = ["PyYAML==6.0.3"]
 
 [project.scripts]
 beesecure = "beesecure_cli.__main__:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest==9.2.0"]
 
 [tool.setuptools.packages.find]
 where = [

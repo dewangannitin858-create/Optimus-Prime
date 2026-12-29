@@ -14,7 +14,7 @@ Offensive AI agents have automated hacking. **BeeSecure** flips the battlefield 
 ## Local Defensive Client
 
 The public Python client provides bounded, read-only diagnostics. Install it
-with Python 3.13 or newer:
+with Python 3.12 or newer:
 
 ```powershell
 python -m pip install -e ".[dev]"
