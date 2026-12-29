@@ -275,6 +275,7 @@ def test_ATK_066_security_headers_and_errors_suppress_paths_and_traces() -> None
         assert headers.get("referrer-policy") == "no-referrer"
         assert b"Traceback" not in body
         assert b"BeeSecure" not in body
+        assert b"Optimus-Prime" not in body
         error = server_api.APIApplication(token).dispatch(
             path="/../../private/path",
             authorization=f"Bearer {token}",
@@ -338,7 +339,8 @@ def test_ATK_072_burst_logging_is_rate_limited(caplog) -> None:
     logger = logging.getLogger("part19.deception.burst")
     tarpit = TarpitLogger(logger, max_events=5, window_seconds=60)
     with caplog.at_level(logging.INFO, logger=logger.name):
-        for _ in range(100):
+        last = tarpit.record("connection_seen")
+        for _ in range(99):
             last = tarpit.record("connection_seen")
     assert last["status"] == "rate_limited"
     assert len(caplog.records) == 5
@@ -549,7 +551,7 @@ def _compose() -> tuple[str, dict[str, Any]]:
     sandbox = ROOT / "packages" / "beesecure-sandbox"
     compose_text = (sandbox / "docker-compose.yml").read_text(encoding="utf-8")
     data = yaml.safe_load(compose_text)
-    return compose_text, data["services"]["beesecure"]
+    return compose_text, data["services"]["optimus-prime"]
 
 
 def test_ATK_089_sandbox_image_uses_nonroot_user() -> None:

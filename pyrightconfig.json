@@ -1,0 +1,13 @@
+{
+  "pythonVersion": "3.12",
+  "extraPaths": [
+    "packages/beesecure-skillogy/src",
+    "packages/beesecure-cli/src",
+    "packages/beesecure-langgraph/src",
+    "packages/beesecure-litellm/src",
+    "packages/beesecure-sandbox/src",
+    "packages/beesecure-deception/src",
+    "packages/beesecure-doctor/src",
+    "packages/beesecure-server/src"
+  ]
+}
