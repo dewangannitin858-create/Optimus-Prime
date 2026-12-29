@@ -1,8 +1,9 @@
 import json
+import secrets
 
 from beesecure_server import APIApplication, RateLimiter, verify_bearer_token
 
-TOKEN = "t" * 32
+TOKEN = secrets.token_urlsafe(48)
 
 
 def test_bearer_token_authentication() -> None:

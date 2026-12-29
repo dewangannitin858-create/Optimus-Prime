@@ -3,6 +3,8 @@ from __future__ import annotations
 import hmac
 import ipaddress
 import json
+import math
+import re
 import threading
 import time
 from collections import deque
@@ -11,6 +13,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 MAX_BODY_BYTES = 4096
+
+
+def _token_entropy(token: str) -> float:
+    frequencies = {character: token.count(character) / len(token) for character in set(token)}
+    return -sum(frequency * math.log2(frequency) for frequency in frequencies.values())
 
 
 def verify_bearer_token(header: str | None, expected_token: str) -> bool:
@@ -75,8 +82,17 @@ class APIResponse:
 
 class APIApplication:
     def __init__(self, api_token: str, limiter: RateLimiter | None = None) -> None:
-        if not isinstance(api_token, str) or len(api_token) < 32:
-            raise ValueError("API token must contain at least 32 characters")
+        if (
+            not isinstance(api_token, str)
+            or len(api_token) < 32
+            or api_token != api_token.strip()
+            or len(set(api_token)) < 8
+            or _token_entropy(api_token) < 4.0
+            or re.fullmatch(r"[A-Za-z0-9._~-]+", api_token) is None
+        ):
+            raise ValueError(
+                "API token must be a diverse, non-whitespace URL-safe value of at least 32 characters"
+            )
         self._api_token = api_token
         self._limiter = limiter or RateLimiter()
 
@@ -98,7 +114,7 @@ class APIApplication:
             return APIResponse(413, {"error": "request_too_large"})
         try:
             payload = json.loads(body, object_pairs_hook=_unique_json_object)
-        except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
+        except (json.JSONDecodeError, UnicodeDecodeError, ValueError, RecursionError):
             return APIResponse(400, {"error": "invalid_json"})
         if not isinstance(payload, dict) or payload:
             return APIResponse(400, {"error": "invalid_request"})
@@ -141,6 +157,9 @@ def create_server(
     application = APIApplication(api_token, limiter)
 
     class RequestHandler(BaseHTTPRequestHandler):
+        server_version = "BeeSecure"
+        sys_version = ""
+
         def do_POST(self) -> None:
             try:
                 content_length = int(self.headers.get("Content-Length", ""))
@@ -165,8 +184,22 @@ def create_server(
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(encoded)))
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Pragma", "no-cache")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
             self.wfile.write(encoded)
+
+        def send_error(
+            self,
+            code: int,
+            message: str | None = None,
+            explain: str | None = None,
+        ) -> None:
+            status = 405 if code == 501 else code
+            error = "method_not_allowed" if status == 405 else "invalid_request"
+            self._send(APIResponse(status, {"error": error}))
 
         def log_message(self, format: str, *args: object) -> None:
             return

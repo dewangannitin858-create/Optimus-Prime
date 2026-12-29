@@ -20,11 +20,29 @@ class LocalModelResult:
     fallback_reason: str | None = None
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(
+        self,
+        request: urllib.request.Request,
+        response: Any,
+        code: int,
+        message: str,
+        headers: Any,
+        new_url: str,
+    ) -> None:
+        return None
+
+
 class OllamaRouter:
     def __init__(self, base_url: str = DEFAULT_OLLAMA_URL, model: str = "qwen2.5:1.5b") -> None:
         parsed = urllib.parse.urlsplit(base_url)
         try:
-            is_loopback_ip = parsed.hostname is not None and ipaddress.ip_address(parsed.hostname).is_loopback
+            address = ipaddress.ip_address(parsed.hostname) if parsed.hostname is not None else None
+            is_loopback_ip = (
+                address is not None
+                and address.is_loopback
+                and getattr(address, "ipv4_mapped", None) is None
+            )
         except ValueError:
             is_loopback_ip = False
         if (
@@ -42,7 +60,10 @@ class OllamaRouter:
             raise ValueError("model name contains unsupported characters")
         self.base_url = base_url.rstrip("/")
         self.model = model
-        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        self._opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+            _NoRedirect(),
+        )
 
     def generate(self, prompt: str) -> LocalModelResult:
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 8000:
