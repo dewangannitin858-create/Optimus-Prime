@@ -116,6 +116,44 @@ def verify_audit_log(path: str | Path) -> bool:
     return _validated_records(contents) is not None
 
 
+def export_audit_checkpoint(path: str | Path) -> dict[str, Any]:
+    """Return a checkpoint that callers must persist outside the audit log."""
+    contents = _read_file(Path(path))
+    if contents is None:
+        raise ValueError("audit log is not a readable regular file")
+    records = _validated_records(contents)
+    if records is None:
+        raise ValueError("audit log integrity check failed")
+    return {
+        "record_count": len(records),
+        "head_sha256": records[-1]["entry_hash"] if records else _ZERO_HASH,
+    }
+
+
+def verify_audit_checkpoint(path: str | Path, checkpoint: dict[str, Any]) -> bool:
+    if (
+        type(checkpoint) is not dict
+        or set(checkpoint) != {"record_count", "head_sha256"}
+        or type(checkpoint["record_count"]) is not int
+        or checkpoint["record_count"] < 0
+        or not isinstance(checkpoint["head_sha256"], str)
+        or len(checkpoint["head_sha256"]) != 64
+        or any(character not in "0123456789abcdef" for character in checkpoint["head_sha256"])
+    ):
+        return False
+    contents = _read_file(Path(path))
+    if contents is None:
+        return False
+    records = _validated_records(contents)
+    if records is None:
+        return False
+    actual_head = records[-1]["entry_hash"] if records else _ZERO_HASH
+    return (
+        len(records) == checkpoint["record_count"]
+        and hmac.compare_digest(actual_head, checkpoint["head_sha256"])
+    )
+
+
 def append_audit_event(path: str | Path, event: dict[str, Any]) -> str:
     if not isinstance(event, dict) or any(not isinstance(key, str) for key in event):
         raise ValueError("audit event must be a mapping with string keys")

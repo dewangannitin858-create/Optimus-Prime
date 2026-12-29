@@ -24,7 +24,12 @@ def verify_bearer_token(header: str | None, expected_token: str) -> bool:
     if not isinstance(header, str) or not isinstance(expected_token, str) or not header.startswith("Bearer "):
         return False
     provided = header[7:]
-    return bool(provided) and hmac.compare_digest(provided, expected_token)
+    if not provided:
+        return False
+    try:
+        return hmac.compare_digest(provided, expected_token)
+    except TypeError:
+        return False
 
 
 class RateLimiter:
@@ -161,8 +166,16 @@ def create_server(
         sys_version = ""
 
         def do_POST(self) -> None:
+            authorization_values = self.headers.get_all("Authorization", [])
+            if len(authorization_values) != 1:
+                self._send(APIResponse(401, {"error": "unauthorized"}))
+                return
+            length_values = self.headers.get_all("Content-Length", [])
+            if len(length_values) != 1:
+                self._send(APIResponse(400, {"error": "invalid_content_length"}))
+                return
             try:
-                content_length = int(self.headers.get("Content-Length", ""))
+                content_length = int(length_values[0])
             except ValueError:
                 self._send(APIResponse(400, {"error": "invalid_content_length"}))
                 return
@@ -172,7 +185,7 @@ def create_server(
             body = self.rfile.read(content_length)
             result = application.dispatch(
                 path=self.path,
-                authorization=self.headers.get("Authorization"),
+                authorization=authorization_values[0],
                 client_ip=self.client_address[0],
                 body=body,
             )

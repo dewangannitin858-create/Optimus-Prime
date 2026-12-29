@@ -136,8 +136,9 @@ def _open_regular_file(path: Path) -> BinaryIO:
             not stat.S_ISREG(opened.st_mode)
             or identity_before != identity_opened
             or identity_opened != identity_after
+            or opened.st_nlink > 1
         ):
-            raise ValueError("baseline file changed while it was being opened")
+            raise ValueError("baseline file changed or has multiple hard links")
         if opened.st_size > MAX_HASH_FILE_BYTES:
             raise ValueError("baseline file exceeds the maximum permitted size")
         return os.fdopen(descriptor, "rb")

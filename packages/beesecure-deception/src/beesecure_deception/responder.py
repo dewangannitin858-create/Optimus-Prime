@@ -11,6 +11,24 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 
+_SECRET_ASSIGNMENT = re.compile(
+    r"(?i)\b(api[_-]?token|api[_-]?key|token|secret|password)\s*[:=]\s*[^\s,;]+"
+)
+_BEARER_VALUE = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]+")
+_WINDOWS_PATH = re.compile(r"(?i)(?<![A-Za-z0-9])[A-Z]:\\(?:[^\s\\]+\\)*[^\s\\]+")
+_UNC_PATH = re.compile(r"\\\\[^\s\\]+\\[^\s]+")
+_UNIX_PATH = re.compile(r"(?<![\w:])/(?:[^/\s]+/)*[^/\s]+")
+
+
+def _safe_label(value: str) -> str:
+    value = _SECRET_ASSIGNMENT.sub(r"\1=<redacted>", value)
+    value = _BEARER_VALUE.sub("Bearer <redacted>", value)
+    value = _WINDOWS_PATH.sub("<path>", value)
+    value = _UNC_PATH.sub("<path>", value)
+    value = _UNIX_PATH.sub("<path>", value)
+    return re.sub(r"[^A-Za-z0-9 _.-]", "", value)
+
+
 @dataclass(frozen=True)
 class DecoyResponder:
     service_label: str = "BeeSecure decoy"
@@ -18,14 +36,12 @@ class DecoyResponder:
     def respond(self, request_label: str) -> dict[str, str]:
         if not isinstance(request_label, str) or len(request_label) > 128:
             raise ValueError("request label must be a string of at most 128 characters")
-        safe_label = re.sub(r"[^A-Za-z0-9 _.-]", "", request_label)
         if not isinstance(self.service_label, str) or len(self.service_label) > 80:
             raise ValueError("service label must be a string of at most 80 characters")
-        safe_service = re.sub(r"[^A-Za-z0-9 _.-]", "", self.service_label)
         return {
-            "service": safe_service,
+            "service": _safe_label(self.service_label),
             "status": "available",
-            "request_label": safe_label,
+            "request_label": _safe_label(request_label),
             "response": "Service status recorded.",
         }
 
@@ -59,7 +75,7 @@ class TarpitLogger:
         event = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "event_type": event_type,
-            "source_label": re.sub(r"[^A-Za-z0-9_.:-]", "_", source_label),
+            "source_label": _safe_label(source_label).replace(" ", "_"),
         }
         with self._lock:
             cutoff = now - self._window_seconds

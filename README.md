@@ -27,6 +27,10 @@ and patch planning are dry-run-only, and the HTTP API binds to loopback.
 See [the defensive architecture crosswalk](docs/reverse-map.md) for package
 boundaries and safety notes.
 
+The System Doctor can export and verify an audit-log checkpoint containing the
+record count and head hash. Store that checkpoint independently of the log;
+keeping it beside the log cannot detect a full rewrite by a local writer.
+
 ## 🧠 Core Architecture (4 Blue-Team Agents)
 1. **Sentinel Agent** — Real-time port, process, log, and anomaly detection.
 2. **Containment Agent** — Instant isolation of suspicious routes and lateral movement.
