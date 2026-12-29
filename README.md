@@ -30,6 +30,18 @@ boundaries and safety notes.
 The System Doctor can export and verify an audit-log checkpoint containing the
 record count and head hash. Store that checkpoint independently of the log;
 keeping it beside the log cannot detect a full rewrite by a local writer.
+The implementation is in
+[audit_log.py](packages/beesecure-doctor/src/beesecure_doctor/audit_log.py).
+
+## Security, testing, and lab documentation
+
+This project supports Python 3.12 and newer. On the current Python 3.12.10
+environment, `pytest -v` reports **185 passed, 0 skipped, 0 failed**;
+`python -m compileall -q packages tests` succeeds. See the [security
+policy](SECURITY.md), the [Round 2 report](docs/red-vs-blue-round2-report.md),
+and the [air-gapped lab blueprint guide](docs/red-vs-blue-lab-guide.md).
+The lab guide is a static blueprint; Docker runtime verification on Linux has
+not yet been performed.
 
 ## 🧠 Core Architecture (4 Blue-Team Agents)
 1. **Sentinel Agent** — Real-time port, process, log, and anomaly detection.

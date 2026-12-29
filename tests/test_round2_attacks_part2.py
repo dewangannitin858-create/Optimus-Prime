@@ -21,7 +21,6 @@ from beesecure_doctor import (
     append_audit_event,
     create_hash_baseline,
     verify_audit_log,
-    verify_hash_baseline,
 )
 from beesecure_doctor.audit_log import MAX_AUDIT_BYTES
 from beesecure_server import APIApplication, RateLimiter, create_server, verify_bearer_token
@@ -359,7 +358,8 @@ def test_ATK_073_sensitive_markers_and_paths_are_redacted(caplog) -> None:
 def test_ATK_074_deception_never_opens_or_binds_a_socket(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def forbidden_socket(*args: object, **kwargs: object) -> None:
+    def forbidden_socket(*_args: object, **_kwargs: object) -> None:
+        _ = _args, _kwargs
         raise AssertionError("deception helper attempted a network socket")
 
     monkeypatch.setattr(socket, "socket", forbidden_socket)

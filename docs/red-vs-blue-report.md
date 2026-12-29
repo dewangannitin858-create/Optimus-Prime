@@ -4,6 +4,9 @@ Scope: static review of BeeSecure packages/configuration and adversarial pytest
 cases using temporary files, mocks, and loopback-only HTTP. No reference
 programs or external targets were run.
 
+See the [Round 2 report](red-vs-blue-round2-report.md) for all 100 attack
+cases, their recorded baselines, final verification, and residual risks.
+
 | Simulated attack | Reference threat category | Initial result | Hardening applied | Residual risk |
 | --- | --- | --- | --- | --- |
 | YAML duplicate-key shadowing, alias graphs, null bytes, deep documents, Windows paths and symlink escape | `recon`, `analyst` | GAP: duplicate keys were accepted; other malformed/path cases were rejected. | Detect duplicate mapping keys; bounded descriptor-based reads; reject symlink/junction path components and traversal. | Windows symlink creation was unavailable to pytest, so escape behavior was simulated; filesystem race testing on Windows remains limited. |
