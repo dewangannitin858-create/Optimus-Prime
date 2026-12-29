@@ -45,10 +45,12 @@ def test_rejects_unknown_level(tmp_path: Path) -> None:
 
 
 def test_rejects_path_traversal(tmp_path: Path) -> None:
+    playbooks = tmp_path / "playbooks"
+    playbooks.mkdir()
     (tmp_path / "etc").mkdir()
     (tmp_path / "etc" / "passwd").write_text("not a real system file", encoding="utf-8")
     with pytest.raises(PlaybookError, match="traversal"):
-        load_playbook("../../etc/passwd", playbooks_dir=tmp_path / "playbooks")
+        load_playbook("../../etc/passwd", playbooks_dir=playbooks)
 
 
 def test_rejects_oversized_playbook(tmp_path: Path) -> None:
