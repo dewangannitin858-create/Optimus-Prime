@@ -1,5 +1,7 @@
+name: optimus-prime
+
 services:
-  beesecure:
+  optimus-prime:
     build:
       context: ../..
       dockerfile: packages/beesecure-sandbox/Dockerfile

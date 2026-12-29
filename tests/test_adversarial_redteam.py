@@ -556,7 +556,7 @@ def test_sandbox_configuration_is_nonroot_isolated_and_resource_limited() -> Non
     dockerfile = (sandbox / "Dockerfile").read_text(encoding="utf-8")
     compose = (sandbox / "docker-compose.yml").read_text(encoding="utf-8")
     compose_data = yaml.safe_load(compose)
-    config = compose_data["services"]["beesecure"]
+    config = compose_data["services"]["optimus-prime"]
     assert "USER 10001:10001" in dockerfile
     assert config["read_only"] is True
     assert config["cap_drop"] == ["ALL"]

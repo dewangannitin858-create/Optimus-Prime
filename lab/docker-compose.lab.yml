@@ -1,7 +1,7 @@
-name: beesecure-offline-lab
+name: optimus-prime-offline-lab
 
 services:
-  defender:
+  optimus-prime:
     build:
       context: ..
       dockerfile: packages/beesecure-sandbox/Dockerfile
@@ -17,16 +17,16 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
     networks:
-      - lab-internal
+      - optimus-prime-lab-internal
 
   # Future isolated test-runner placeholder:
-  # test-runner:
+  # optimus-prime-test-runner:
   #   profiles: ["manual-lab"]
-  #   # Use only a separately reviewed, pre-staged runner on lab-internal.
+  #   # Use only a separately reviewed, pre-staged runner on optimus-prime-lab-internal.
   #   # It must never auto-launch reference/offensive code.
 
 networks:
-  lab-internal:
-    name: beesecure-lab-internal
+  optimus-prime-lab-internal:
+    name: optimus-prime-lab-internal
     driver: bridge
     internal: true

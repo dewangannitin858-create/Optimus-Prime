@@ -1,8 +1,10 @@
-# Security Policy
+# Optimus-Prime Security Policy
 
 ## Scope & Defensive-Only Statement
 
-**BeeSecure** is a defensive, local-first security diagnostics and hardening project. It is **not** an offensive exploitation framework, payload generator, or malware toolkit.
+**Optimus-Prime (formerly BeeSecure)** is a defensive, local-first security
+diagnostics and hardening project. It is **not** an offensive exploitation
+framework, payload generator, or malware toolkit.
 
 Current design boundaries on `main`:
 
@@ -26,7 +28,7 @@ Please **do not** open a public issue containing exploit payloads, proof-of-conc
 
 Instead:
 
-1. Use **GitHub Private Vulnerability Reporting** (under this repository's **Security** tab → **Advisories** → **Report a vulnerability**), if enabled.
+1. Use [GitHub Private Vulnerability Reporting](https://github.com/dewangannitin858-create/Optimus-Prime/security/advisories/new), if enabled.
 2. Include the affected package/path, steps to reproduce safely in an isolated local environment, expected vs. actual behavior, and suggested mitigation if known.
 3. Wait for maintainer review and remediation before public disclosure.
 

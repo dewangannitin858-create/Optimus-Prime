@@ -1,13 +1,16 @@
-# Defensive architecture crosswalk
+# Optimus-Prime Defensive Architecture Crosswalk
 
-The reference workspace currently declares three Python distributions
+Optimus-Prime (formerly BeeSecure) preserves its legacy Python module names
+(`beesecure-*` distributions and `beesecure_*` imports) for compatibility and
+audit traceability. The reference workspace currently declares three Python distributions
 (`decepticon`, `decepticon-core`, and `decepticon-sdk`) and 21 named graphs.
-BeeSecure separates its own defensive responsibilities into the eight packages
-below; this is a functional crosswalk, not a port of reference source code.
+Optimus-Prime separates its defensive responsibilities into the eight
+internally named packages below; this is a functional crosswalk, not a port of
+reference source code.
 
-## BeeSecure package boundaries
+## Optimus-Prime package boundaries (legacy package identifiers)
 
-| BeeSecure package | Defensive responsibility |
+| Internal package identifier | Defensive responsibility |
 | --- | --- |
 | `beesecure-skillogy` | Safely load and validate local defensive playbooks. |
 | `beesecure-cli` | Run bounded, read-only checks against loopback only. |
@@ -20,7 +23,7 @@ below; this is a functional crosswalk, not a port of reference source code.
 
 ## Graph name crosswalk
 
-| Reference graph name | BeeSecure defensive equivalent |
+| Reference graph name | Optimus-Prime defensive equivalent |
 | --- | --- |
 | `decepticon` | Sentinel orchestration for local read-only checks. |
 | `recon` | Local asset inventory limited to explicitly supplied local context. |
@@ -44,7 +47,7 @@ below; this is a functional crosswalk, not a port of reference source code.
 | `forensicator` | Evidence integrity verification and read-only review. |
 | `supply_chain_operator` | Dependency and provenance review from local manifests. |
 
-The reference `telemetry-gateway` is intentionally excluded. BeeSecure does
+The reference `telemetry-gateway` is intentionally excluded. Optimus-Prime does
 not implement analytics, usage reporting, tracking, or outbound phone-home calls.
 
 ## Safety boundaries

@@ -1,4 +1,7 @@
-# Air-Gapped Red-vs-Blue Lab Blueprint
+# Optimus-Prime Air-Gapped Red-vs-Blue Lab Blueprint
+
+This guide is for Optimus-Prime (formerly BeeSecure); internal Python package
+names remain unchanged for compatibility.
 
 This is a blueprint for later authorized defensive testing, not a claim that
 the container was built or executed. The supplied Compose network is an
@@ -17,7 +20,8 @@ Docker socket, or runtime path to internet egress.
    external network to make a build succeed.
 3. Review `lab/docker-compose.lab.yml`, the referenced sandbox Dockerfile,
    and dependency/image provenance. The Compose file contains no published
-   ports or volumes and attaches the defender only to `lab-internal`.
+   ports or volumes and attaches the `optimus-prime` service only to
+   `optimus-prime-lab-internal`.
 4. From the repository root in the disposable VM, inspect the resolved
    configuration without starting services:
 

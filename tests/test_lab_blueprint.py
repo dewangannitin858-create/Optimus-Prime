@@ -27,11 +27,14 @@ def test_lab_compose_is_internal_and_hardened() -> None:
 
     services = compose.get("services")
     networks = compose.get("networks")
-    assert isinstance(services, dict) and set(services) == {"defender"}
-    assert isinstance(networks, dict) and networks["lab-internal"]["internal"] is True
+    assert isinstance(services, dict) and set(services) == {"optimus-prime"}
+    assert (
+        isinstance(networks, dict)
+        and networks["optimus-prime-lab-internal"]["internal"] is True
+    )
 
-    service = services["defender"]
-    assert service["networks"] == ["lab-internal"]
+    service = services["optimus-prime"]
+    assert service["networks"] == ["optimus-prime-lab-internal"]
     assert service["user"] == "10001:10001"
     assert service["read_only"] is True
     assert service["cap_drop"] == ["ALL"]

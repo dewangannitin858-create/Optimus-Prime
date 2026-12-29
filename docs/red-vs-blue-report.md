@@ -1,8 +1,12 @@
-# Round 1 red-vs-blue hardening report
+# Optimus-Prime (formerly BeeSecure): Round 1 Red-vs-Blue Hardening Report
 
-Scope: static review of BeeSecure packages/configuration and adversarial pytest
-cases using temporary files, mocks, and loopback-only HTTP. No reference
-programs or external targets were run.
+This historical report preserves the BeeSecure-era package names and recorded
+Round 1 results. Those internal module identifiers remain unchanged in
+Optimus-Prime for compatibility and audit traceability.
+
+Scope: static review of package/configuration and adversarial pytest cases
+using temporary files, mocks, and loopback-only HTTP. No reference programs or
+external targets were run.
 
 See the [Round 2 report](red-vs-blue-round2-report.md) for all 100 attack
 cases, their recorded baselines, final verification, and residual risks.

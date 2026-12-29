@@ -3,14 +3,21 @@ requires = ["setuptools==80.9.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "beesecure-platform"
+name = "optimus-prime"
 version = "0.1.0"
-description = "Local-first, read-only defensive security tools"
+description = "Local-first defensive diagnostics and security hardening tools"
 requires-python = ">=3.12"
 dependencies = ["PyYAML==6.0.3"]
 
 [project.scripts]
 beesecure = "beesecure_cli.__main__:main"
+optimus-prime = "beesecure_cli.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/dewangannitin858-create/Optimus-Prime"
+Repository = "https://github.com/dewangannitin858-create/Optimus-Prime"
+Issues = "https://github.com/dewangannitin858-create/Optimus-Prime/issues"
+Security = "https://github.com/dewangannitin858-create/Optimus-Prime/security"
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0"]

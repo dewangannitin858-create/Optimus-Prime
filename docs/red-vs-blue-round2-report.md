@@ -1,4 +1,8 @@
-# Round 2 Red-vs-Blue Hardening Report
+# Optimus-Prime (formerly BeeSecure): Round 2 Red-vs-Blue Hardening Report
+
+This historical report preserves recorded BeeSecure-era commit/test context
+and legacy `beesecure-*` package identifiers. The rebrand does not rename
+internal Python modules or test IDs.
 
 Scope: 100 isolated adversarial pytest cases (`ATK-001`–`ATK-100`) using
 temporary files, mocks, static checks, or loopback-only requests. The threat

@@ -1,4 +1,4 @@
-name: BeeSecure CI
+name: Optimus-Prime CI
 
 on:
   push:
