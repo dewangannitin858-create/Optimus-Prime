@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import ipaddress
-import re
 import shutil
 import socket
 import ssl
@@ -15,7 +14,7 @@ AUDIT_PORTS = (22, 53, 80, 443, 445, 3389, 8000)
 def validate_host(host: str) -> str:
     if not isinstance(host, str) or not host or host != host.strip():
         raise ValueError("host must be a non-empty loopback address")
-    if any(character in host for character in "\r\n\t/\\@?#"):
+    if any(character in host for character in "\r\n\t/\\@?#%"):
         raise ValueError("host contains disallowed characters")
     if host.casefold() == "localhost":
         return "127.0.0.1"
@@ -23,6 +22,8 @@ def validate_host(host: str) -> str:
         address = ipaddress.ip_address(host)
     except ValueError as error:
         raise ValueError("only localhost or a loopback IP address is permitted") from error
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
     if not address.is_loopback:
         raise ValueError("only localhost or a loopback IP address is permitted")
     return str(address)
@@ -121,14 +122,26 @@ def verify_firewall() -> dict[str, Any]:
     if result.returncode != 0:
         status = "permission_denied" if "permission" in output.casefold() or "access is denied" in output.casefold() else "unavailable"
     else:
-        folded = output.casefold()
-        active = (
-            re.search(r"\bon\b", folded) is not None
-            or re.search(r"\bactive\b", folded) is not None
-            or re.search(r"\brunning\b", folded) is not None
-            or re.search(r"\benabled\b", folded) is not None
-        )
-        status = "active" if active else "inactive_or_unknown"
+        lines = {
+            " ".join(line.casefold().split()).rstrip(".")
+            for line in output.splitlines()
+            if line.strip()
+        }
+        active_states = {"on", "state on", "status: active", "active", "running", "firewall is enabled"}
+        inactive_states = {
+            "off",
+            "state off",
+            "status: inactive",
+            "inactive",
+            "not running",
+            "firewall is disabled",
+        }
+        if lines & active_states:
+            status = "active"
+        elif lines & inactive_states:
+            status = "inactive_or_unknown"
+        else:
+            status = "inactive_or_unknown"
     return {
         "check": "VERIFY_FIREWALL",
         "status": status,

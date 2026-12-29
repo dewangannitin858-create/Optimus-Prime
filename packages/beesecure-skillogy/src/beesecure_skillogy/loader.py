@@ -75,6 +75,8 @@ def _reject_duplicate_keys(contents: str) -> None:
             keys: set[tuple[str, str]] = set()
             for key_node, value_node in node.value:
                 if isinstance(key_node, ScalarNode):
+                    if key_node.tag == "tag:yaml.org,2002:merge":
+                        raise PlaybookError("YAML merge keys are not supported")
                     key = (key_node.tag, key_node.value)
                     if key in keys:
                         raise PlaybookError("duplicate YAML mapping key")
@@ -164,6 +166,8 @@ def load_playbook(
         raise PlaybookError("playbook path must be beneath playbooks/") from error
     if not lexical_relative.parts:
         raise PlaybookError("playbook path must name a file beneath playbooks/")
+    if any(":" in part or part.endswith((".", " ")) for part in lexical_relative.parts):
+        raise PlaybookError("playbook path contains a Windows alternate-stream or ambiguous name")
     current = root
     for part in lexical_relative.parts:
         current = current / part
