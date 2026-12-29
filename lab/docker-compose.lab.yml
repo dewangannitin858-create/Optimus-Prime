@@ -1,0 +1,32 @@
+name: beesecure-offline-lab
+
+services:
+  defender:
+    build:
+      context: ..
+      dockerfile: packages/beesecure-sandbox/Dockerfile
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: 1.0
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    networks:
+      - lab-internal
+
+  # Future isolated test-runner placeholder:
+  # test-runner:
+  #   profiles: ["manual-lab"]
+  #   # Use only a separately reviewed, pre-staged runner on lab-internal.
+  #   # It must never auto-launch reference/offensive code.
+
+networks:
+  lab-internal:
+    name: beesecure-lab-internal
+    driver: bridge
+    internal: true
