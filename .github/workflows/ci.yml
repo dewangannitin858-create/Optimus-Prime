@@ -10,9 +10,12 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -23,5 +26,8 @@ jobs:
         run: python -m pip check
       - name: Compile source
         run: python -m compileall -q packages tests
+      - name: Validate sandbox config statically
+        run: |
+          python -c "from pathlib import Path; import re, yaml; root = Path('packages/beesecure-sandbox'); compose = yaml.safe_load((root / 'docker-compose.yml').read_text(encoding='utf-8')); assert isinstance(compose, dict) and compose.get('services'), 'invalid compose'; dockerfile = (root / 'Dockerfile').read_text(encoding='utf-8'); users = re.findall(r'^\s*USER\s+(\S+)', dockerfile, flags=re.MULTILINE); assert users and users[-1].split(':')[0].lower() not in {'root', '0'}, f'non-root USER missing: {users}'; print('sandbox static check OK:', users[-1])"
       - name: Run tests
         run: pytest -v
