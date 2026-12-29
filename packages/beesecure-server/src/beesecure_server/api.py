@@ -1,0 +1,174 @@
+from __future__ import annotations
+
+import hmac
+import ipaddress
+import json
+import threading
+import time
+from collections import deque
+from dataclasses import dataclass
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+
+MAX_BODY_BYTES = 4096
+
+
+def verify_bearer_token(header: str | None, expected_token: str) -> bool:
+    if not isinstance(header, str) or not isinstance(expected_token, str) or not header.startswith("Bearer "):
+        return False
+    provided = header[7:]
+    return bool(provided) and hmac.compare_digest(provided, expected_token)
+
+
+class RateLimiter:
+    def __init__(
+        self,
+        max_requests: int = 30,
+        window_seconds: float = 60.0,
+        *,
+        clock: Any = time.monotonic,
+        max_clients: int = 4096,
+    ) -> None:
+        if type(max_requests) is not int or max_requests < 1:
+            raise ValueError("max_requests must be a positive integer")
+        if window_seconds <= 0:
+            raise ValueError("window_seconds must be positive")
+        if type(max_clients) is not int or max_clients < 1:
+            raise ValueError("max_clients must be a positive integer")
+        self.max_requests = max_requests
+        self.window_seconds = window_seconds
+        self.max_clients = max_clients
+        self._clock = clock
+        self._requests: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def allow(self, key: str) -> bool:
+        if not isinstance(key, str) or not key or len(key) > 128:
+            return False
+        now = self._clock()
+        cutoff = now - self.window_seconds
+        with self._lock:
+            if key not in self._requests and len(self._requests) >= self.max_clients:
+                expired = [
+                    client
+                    for client, requests in self._requests.items()
+                    if not requests or requests[-1] <= cutoff
+                ]
+                for client in expired:
+                    del self._requests[client]
+                if len(self._requests) >= self.max_clients:
+                    return False
+            recent = self._requests.setdefault(key, deque())
+            while recent and recent[0] <= cutoff:
+                recent.popleft()
+            if len(recent) >= self.max_requests:
+                return False
+            recent.append(now)
+            return True
+
+
+@dataclass(frozen=True)
+class APIResponse:
+    status: int
+    body: dict[str, Any]
+
+
+class APIApplication:
+    def __init__(self, api_token: str, limiter: RateLimiter | None = None) -> None:
+        if not isinstance(api_token, str) or len(api_token) < 32:
+            raise ValueError("API token must contain at least 32 characters")
+        self._api_token = api_token
+        self._limiter = limiter or RateLimiter()
+
+    def dispatch(
+        self,
+        *,
+        path: str,
+        authorization: str | None,
+        client_ip: str,
+        body: bytes,
+    ) -> APIResponse:
+        if path != "/v1/status":
+            return APIResponse(404, {"error": "not_found"})
+        if not self._limiter.allow(client_ip):
+            return APIResponse(429, {"error": "rate_limited"})
+        if not verify_bearer_token(authorization, self._api_token):
+            return APIResponse(401, {"error": "unauthorized"})
+        if len(body) > MAX_BODY_BYTES:
+            return APIResponse(413, {"error": "request_too_large"})
+        try:
+            payload = json.loads(body, object_pairs_hook=_unique_json_object)
+        except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
+            return APIResponse(400, {"error": "invalid_json"})
+        if not isinstance(payload, dict) or payload:
+            return APIResponse(400, {"error": "invalid_request"})
+        return APIResponse(200, {"status": "ready", "read_only": True})
+
+
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _validate_loopback(host: str) -> str:
+    if not isinstance(host, str) or host != host.strip():
+        raise ValueError("server host must be a loopback address")
+    if host.casefold() == "localhost":
+        return "127.0.0.1"
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError as error:
+        raise ValueError("server may bind only to localhost or a loopback IP") from error
+    if not address.is_loopback:
+        raise ValueError("server may bind only to localhost or a loopback IP")
+    return str(address)
+
+
+def create_server(
+    api_token: str,
+    *,
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    limiter: RateLimiter | None = None,
+) -> ThreadingHTTPServer:
+    bind_host = _validate_loopback(host)
+    if type(port) is not int or not 1 <= port <= 65535:
+        raise ValueError("port must be an integer from 1 through 65535")
+    application = APIApplication(api_token, limiter)
+
+    class RequestHandler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            try:
+                content_length = int(self.headers.get("Content-Length", ""))
+            except ValueError:
+                self._send(APIResponse(400, {"error": "invalid_content_length"}))
+                return
+            if content_length < 0 or content_length > MAX_BODY_BYTES:
+                self._send(APIResponse(413, {"error": "request_too_large"}))
+                return
+            body = self.rfile.read(content_length)
+            result = application.dispatch(
+                path=self.path,
+                authorization=self.headers.get("Authorization"),
+                client_ip=self.client_address[0],
+                body=body,
+            )
+            self._send(result)
+
+        def _send(self, response: APIResponse) -> None:
+            encoded = json.dumps(response.body, sort_keys=True).encode("utf-8")
+            self.send_response(response.status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(encoded)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(encoded)
+
+        def log_message(self, format: str, *args: object) -> None:
+            return
+
+    return ThreadingHTTPServer((bind_host, port), RequestHandler)
