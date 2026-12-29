@@ -25,6 +25,16 @@ def test_repository_source_security_hygiene() -> None:
         "ex" + "ec" + "(",
         "pick" + "le",
         "yaml." + "load" + "(",
+        "os." + "system",
+        "subprocess." + "Popen",
+        "__" + "import__",
+        "importlib." + "import_module",
+        "yaml." + "full_load",
+        "yaml." + "unsafe_load",
+        "mar" + "shal",
+        "shel" + "ve",
+        "tempfile." + "mktemp",
+        "verify=" + "False",
     ]
     for path, content in contents.items():
         for marker in forbidden:
