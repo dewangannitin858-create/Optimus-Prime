@@ -1,0 +1,27 @@
+playbook:
+  id: BEE-NORM-001
+  name: "Normal Security Baseline Audit"
+  level: "NORMAL"
+  target_os: ["windows", "linux", "macos"]
+  engine: "BeeSecure-Sentinel-v1"
+
+keywords:
+  - code: "AUDIT_PORTS"
+    description: "Scan and flag unexpected open TCP/UDP ports"
+    severity: "MEDIUM"
+    action: "REPORT_AND_LOG"
+
+  - code: "CHECK_SSL"
+    description: "Verify TLS 1.2/1.3 certificates and flag expired/weak ciphers"
+    severity: "HIGH"
+    action: "ALERT_ADMIN"
+
+  - code: "SCAN_DEFAULT_CREDS"
+    description: "Detect default or weak service credentials on local services"
+    severity: "CRITICAL"
+    action: "FLAG_FOR_PATCH"
+
+  - code: "VERIFY_FIREWALL"
+    description: "Ensure host firewall is active and inbound rules are strict"
+    severity: "HIGH"
+    action: "RECOMMEND_LOCKDOWN"
