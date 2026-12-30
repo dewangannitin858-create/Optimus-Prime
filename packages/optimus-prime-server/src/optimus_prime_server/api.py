@@ -192,6 +192,9 @@ def create_server(
             self._send(result)
 
         def _send(self, response: APIResponse) -> None:
+            if self.request_version == "HTTP/0.9":
+                self.request_version = self.protocol_version
+                self.close_connection = True
             encoded = json.dumps(response.body, sort_keys=True).encode("utf-8")
             self.send_response(response.status)
             self.send_header("Content-Type", "application/json")
