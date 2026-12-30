@@ -330,6 +330,9 @@ def create_server(
             if self.headers.get_all("Transfer-Encoding"):
                 self._send(APIResponse(400, {"error": "invalid_transfer_encoding"}))
                 return
+            if len(self.headers.get_all("Host", [])) > 1:
+                self._send(APIResponse(400, {"error": "invalid_host_header"}))
+                return
             authorization_values = self.headers.get_all("Authorization", [])
             if len(authorization_values) != 1:
                 self._send(APIResponse(401, {"error": "unauthorized"}))

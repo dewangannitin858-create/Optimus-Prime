@@ -1,0 +1,33 @@
+# Optimus-Prime Fail-Closed Security Limits Policy
+# Loaded by optimus_prime_doctor.load_security_policy() via Python stdlib tomllib.
+# Values exceeding hard security ceilings or attempting to disable loopback_only are rejected.
+
+[server]
+max_body_bytes = 4096
+max_headers = 100
+max_request_line_bytes = 65536
+max_concurrent_requests = 32
+handler_timeout_seconds = 2.0
+request_queue_size = 64
+max_pending_closes = 128
+reject_linger_seconds = 0.25
+loopback_only = true
+
+[rate_limit]
+max_requests = 30
+window_seconds = 60.0
+max_clients = 4096
+
+[anomaly]
+threshold = 0.35
+burst_limit = 20
+burst_window_seconds = 60.0
+max_event_bytes = 4194304
+max_events = 10000
+
+[supply_chain]
+max_critical_file_bytes = 16777216
+
+[container_audit]
+max_audit_file_bytes = 1048576
+max_scanned_files = 256

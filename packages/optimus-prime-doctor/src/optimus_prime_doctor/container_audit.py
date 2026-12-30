@@ -35,7 +35,7 @@ _SENSITIVE_KEY_RE = re.compile(
     r"(?i)(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|credential|pwd)"
 )
 _ASSIGN_SECRET_RE = re.compile(
-    r"""(?i)\b([A-Za-z0-9_]*(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|credential|pwd)[A-Za-z0-9_]*)\s*([:=])\s*("[^"]*"|'[^']*'|[^\s;,]+)"""
+    r"""(?i)\b([A-Za-z0-9_]*(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|credential|pwd)[A-Za-z0-9_]*)\s*([:=])(?![-+?])\s*("[^"]*"|'[^']*'|[^\s;,]+)"""
 )
 _SQL_PASSWORD_RE = re.compile(
     r"""(?i)\b((?:with\s+)?password|identified\s+by)\s+(['"])([^'"]+)\2"""

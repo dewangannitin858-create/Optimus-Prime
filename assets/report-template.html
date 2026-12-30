@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self';" />
+  <title>Optimus-Prime Security Report</title>
+  <link rel="stylesheet" href="report.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Optimus-Prime Static Security Report</h1>
+      <p id="report-meta" class="meta">Offline read-only snapshot</p>
+    </header>
+
+    <section class="card" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Container &amp; Policy Audit Summary</h2>
+      <div id="summary-grid" class="grid"></div>
+    </section>
+
+    <section class="card" aria-labelledby="findings-heading">
+      <h2 id="findings-heading">Findings</h2>
+      <div id="findings-root"></div>
+    </section>
+
+    <section class="card" aria-labelledby="sbom-heading">
+      <h2 id="sbom-heading">Local Supply-Chain Manifest</h2>
+      <div id="sbom-root"></div>
+    </section>
+
+    <footer class="footer">
+      <p>Generated strictly offline. Static audit findings are not a substitute for live Linux kernel verification or third-party pentesting.</p>
+    </footer>
+  </main>
+  <script id="optimus-report-data" type="application/json">__OPTIMUS_REPORT_JSON__</script>
+  <script src="report.js"></script>
+</body>
+</html>

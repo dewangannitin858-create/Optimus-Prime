@@ -8,6 +8,7 @@ from typing import Any
 from optimus_prime_doctor import (
     analyze_jsonl_events,
     audit_containers,
+    export_static_report,
     generate_supply_chain_manifest,
 )
 from optimus_prime_skillogy import PlaybookError, load_playbook
@@ -24,6 +25,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--sbom", action="store_true")
     parser.add_argument("--analyze-events", metavar="PATH")
     parser.add_argument("--audit-containers", nargs="?", const=".", metavar="PATH")
+    parser.add_argument("--export-report", metavar="PATH")
     return parser
 
 
@@ -81,6 +83,14 @@ def main() -> int:
             sanitized = "".join(ch for ch in str(error) if 32 <= ord(ch) <= 126)[:200]
             parser.error(sanitized)
         print(json.dumps(audit_report, sort_keys=True))
+        return 0
+    if arguments.export_report is not None:
+        try:
+            export_summary = export_static_report(arguments.export_report, repo_root=Path.cwd())
+        except (OSError, ValueError) as error:
+            sanitized = "".join(ch for ch in str(error) if 32 <= ord(ch) <= 126)[:200]
+            parser.error(sanitized)
+        print(json.dumps(export_summary, sort_keys=True))
         return 0
     try:
         report = run(arguments.playbook, arguments.host, arguments.ssl_host)
