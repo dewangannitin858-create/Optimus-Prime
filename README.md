@@ -12,13 +12,14 @@
   <a href="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml"><img src="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v0.2.0-0969da" alt="Version v0.2.0" /></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12+" /></a>
-  <a href="docs/cyber-arena-round5.md"><img src="https://img.shields.io/badge/Tests-249%20passed-2ea44f" alt="Tests: 249 passed" /></a>
+  <a href="docs/cyber-arena-round7.md"><img src="https://img.shields.io/badge/Tests-270%20passed-2ea44f" alt="Tests: 270 passed" /></a>
   <a href="docs/real-world-audit-round3.md"><img src="https://img.shields.io/badge/Bandit-0%20Medium%2FHigh-2ea44f" alt="Bandit: 0 Medium/High" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-6e7781" alt="License: All Rights Reserved (Source-Available)" /></a>
 </p>
 
 <p align="center">
   <a href="#quick-start">Quick Start</a> &bull;
+  <a href="DEPLOY.md">Download &amp; Deploy</a> &bull;
   <a href="#cli-reference">CLI</a> &bull;
   <a href="#workspace-architecture">Architecture</a> &bull;
   <a href="#hardening-milestones--verification-reports">Security Reports</a> &bull;
@@ -37,6 +38,18 @@ Optimus-Prime focuses on **local-first, stdlib-first defensive engineering**:
 - **Fail-closed parsing & file handling:** Playbooks, integrity baselines, audit logs, JSONL event files, SBOM manifests, and container configs enforce size bounds, canonical checks, and symlink/junction/hard-link rejection.
 - **Minimal attack surface:** Runtime dependencies consist solely of Python `3.12+` stdlib and `PyYAML==6.0.3` (`pytest==9.2.0` for tests; `setuptools==80.9.0` for builds).
 - **Tamper-evident accountability:** Canonical SHA-256 hash-chained audit logs detect in-place edits/deletions and catch full local rewrites when checked against an independently stored off-host checkpoint.
+
+## Download & Deploy
+
+See the full end-to-end **[Download & Deploy Guide (`DEPLOY.md`)](DEPLOY.md)** for Starting Point → Install → Verify → Stop:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1   # Start on 127.0.0.1 + smoke checks
+powershell -ExecutionPolicy Bypass -File scripts\verify.ps1   # Gates + live loopback checks
+powershell -ExecutionPolicy Bypass -File scripts\stop.ps1     # Stop PID + verify port closed
+```
+
+*(Linux/macOS: `./scripts/deploy.sh`, `./scripts/verify.sh`, `./scripts/stop.sh` — or `make deploy` / `make verify` / `make stop`.)*
 
 ## Quick Start
 
@@ -65,7 +78,7 @@ python -m bandit -r packages -ll -ii
 optimus-prime --audit-containers
 ```
 
-Verified baseline on `v0.2.0`: **249 passed, 0 failed, 0 skipped** (`pytest -v`), **0 Medium/High** Bandit findings (`4` Low informational `B404`/`B603` findings reviewed in [Round 3 report](docs/real-world-audit-round3.md)).
+Verified baseline on `v0.2.0` (`v0.3.0` prep): **270 passed, 0 failed, 0 skipped** (`pytest -v`), **0 Medium/High** Bandit findings (`4` Low informational `B404`/`B603` findings reviewed in [Round 3 report](docs/real-world-audit-round3.md)).
 
 ## CLI Reference
 
@@ -81,6 +94,7 @@ Verified against [`optimus_prime_cli.__main__`](packages/optimus-prime-cli/src/o
 | `--sbom` | — | Print deterministic local supply-chain manifest (installed packages + SHA-256 digests of 6 critical repo files). |
 | `--analyze-events PATH` | `PATH` | Run bounded, link-safe explainable anomaly analysis over a local JSONL event file. |
 | `--audit-containers [PATH]` | `.` | Statically audit Dockerfiles, Compose/Podman/gateway YAML & TOML, and DB-init SQL/shell/`pg_hba.conf` files with redacted snippets. |
+| `--export-report PATH` | `PATH` | Write an offline, strict-CSP, XSS-safe static HTML dashboard summarizing `--audit-containers` and `--sbom` data (requires `.html`). |
 
 ```powershell
 optimus-prime --help
@@ -107,12 +121,18 @@ optimus-prime --audit-containers
 
 ### Key Top-Level Folders
 
-| Folder | Contents |
-| --- | --- |
-| `playbooks/` | Bundled [`normal-audit.yaml`](playbooks/normal-audit.yaml) (`OPT-NORM-001`) and schema/safety docs ([`playbooks/README.md`](playbooks/README.md)). |
-| `lab/` | Internal-only air-gapped Compose blueprint ([`lab/docker-compose.lab.yml`](lab/docker-compose.lab.yml); no published ports, host mounts, or Docker socket). |
-| `docs/` | Verification runbook, air-gapped lab guide, and Round 1–5 hardening/audit reports. |
-| `tests/` | `249` pytest checks including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, supply-chain, anomaly, container-audit, and AST-aware hygiene tests. |
+| Folder / File | Language | Contents |
+| --- | --- | --- |
+| `policies/` | TOML | Fail-closed hardening limits ([`security-limits.toml`](policies/security-limits.toml)) validated by `optimus_prime_doctor.policy`. |
+| `scripts/` | PowerShell / Bash | Cross-platform start/verify/stop lifecycle scripts (`deploy.*`, `verify.*`, `stop.*`). |
+| `Makefile` | Make | Standardized targets (`install`, `deploy`, `verify`, `stop`, `test`, `audit`, `report`, `clean`). |
+| `assets/` | HTML / CSS / JS / JPG | Project logo and offline strict-CSP report viewer (`report-template.html`, `report.css`, `report.js`). |
+| `playbooks/` | YAML | Bundled [`normal-audit.yaml`](playbooks/normal-audit.yaml) (`OPT-NORM-001`) and schema/safety docs ([`playbooks/README.md`](playbooks/README.md)). |
+| `lab/` | YAML | Internal-only air-gapped Compose blueprint ([`lab/docker-compose.lab.yml`](lab/docker-compose.lab.yml); no published ports, host mounts, or Docker socket). |
+| `docs/` | Markdown | Verification runbook, air-gapped lab guide, and Round 1–7 hardening/audit reports. |
+| `tests/` | Python | `270` pytest checks including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, `R7-001`–`R7-013`, supply-chain, anomaly, container-audit, and AST-aware hygiene tests. |
+
+> Compiled languages (Rust/Go/C) are intentionally deferred until CI cross-compilation toolchains are configured, avoiding broken or uncompiled stubs.
 
 ## Hardening Milestones & Verification Reports
 
@@ -126,6 +146,7 @@ optimus-prime --audit-containers
 | **Round 4** (`v0.2.0`) | Loopback Cyber Arena (`ARENA-001`–`ARENA-035`): Slowloris timeout, CL.TE smuggling, truncated body, negative `Content-Length`, redaction fixes | [docs/cyber-arena-round4.md](docs/cyber-arena-round4.md) |
 | **Round 5** (`v0.2.0`) | `503` connection cap, ReDoS-safe redaction, explainable anomaly detector (`--analyze-events`), and Linux TCP `RST`/backlog fix | [docs/cyber-arena-round5.md](docs/cyber-arena-round5.md) |
 | **Round 6** (`v0.2.0`) | Stdlib-only static container/Podman/DB-init auditor (`--audit-containers`) and `v0.2.0` release bump | [CHANGELOG.md](CHANGELOG.md), [`container_audit.py`](packages/optimus-prime-doctor/src/optimus_prime_doctor/container_audit.py) |
+| **Round 7** (`v0.3.0` prep) | Policy-as-Code TOML, lifecycle scripts, Makefile, strict-CSP report viewer (`--export-report`), duplicate `Host` fix | [docs/cyber-arena-round7.md](docs/cyber-arena-round7.md), [DEPLOY.md](DEPLOY.md) |
 
 > **Audit checkpoints:** `optimus_prime_doctor.audit_log` exports a record count and head SHA-256 checkpoint. Store trusted checkpoints independently off-host; storing a checkpoint beside its log cannot detect a full local rewrite.
 
