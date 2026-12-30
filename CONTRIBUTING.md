@@ -4,56 +4,65 @@
 
 # Contributing to Optimus-Prime
 
-Thank you for your interest in **Optimus-Prime**. To
-maintain security standards and architectural quality, please follow the
-assignment and review process below.
+Thank you for your interest in **Optimus-Prime** (`v0.2.0`). To keep security boundaries tight and reviews fast, please follow the guidelines below.
 
-## 📌 Rules Before You Contribute
-1. **No Unassigned PRs:** Do not submit random Pull Requests. First, comment on an open Issue or reach out via LinkedIn to get selected and assigned a module.
-2. **Follow Assigned Stack:** Follow the project's supported Python version,
-   package boundaries, folder structure, and assigned coding guidelines.
-3. **Security First:** Never commit API keys, tokens, credentials, or offensive exploit payloads. All PRs are manually reviewed before merging.
+## Assignment & E-Certificate Policy
 
-## 🏅 Official E-Certificate Policy
-Contributors who:
-- Get officially assigned a task/module,
-- Follow all Optimus-Prime engineering standards, and
-- Have their Pull Request **verified and merged** into `main`
+1. **No Unassigned PRs:** Comment on an open [Optimus-Prime issue](https://github.com/dewangannitin858-create/Optimus-Prime/issues) or reach out via the maintainer's profile to get assigned before starting work.
+2. **Follow Assigned Stack & Boundaries:** Respect Python `3.12+`, package boundaries, folder layout, and defensive-only scope.
+3. **Contributor E-Certificate:** Officially assigned contributors whose Pull Requests follow project standards and are **verified and merged** into `main` receive an **Optimus-Prime Contributor E-Certificate** upon milestone completion.
 
-will receive an **Optimus-Prime Contributor E-Certificate** once the milestone
-is completed.
+## Environment Setup
 
-## Environment Baseline
-
-- **Python:** Use **Python `3.12+`** (pinned baseline in [`pyproject.toml`](pyproject.toml)).
-- **Editable install:** Install project and test dependencies from the repository root:
+- **Python:** Use **Python `3.12+`** (declared in [`pyproject.toml`](pyproject.toml)).
+- **Editable install:**
 
   ```powershell
   python -m pip install -e ".[dev]"
   ```
 
-- **VS Code / Pylance:** Select your Python `3.12` interpreter and ensure Pylance reads [`pyrightconfig.json`](pyrightconfig.json) (which sets `"pythonVersion": "3.12"` and all workspace `extraPaths` under `packages/`).
+  *(If upgrading an existing `0.1.0` editable install, refresh metadata with `python -m pip install --no-deps --no-build-isolation -e .` once `setuptools==80.9.0` is installed.)*
 
-## Mandatory Pre-PR Gates
+- **VS Code / Pylance:** Select your Python `3.12` interpreter and ensure Pylance reads [`pyrightconfig.json`](pyrightconfig.json) (which sets `"pythonVersion": "3.12"` and workspace `extraPaths`).
 
-Before opening or updating a Pull Request, run all local gates described in the [Local Verification Runbook](docs/local-verification.md):
+## Branch, PR & Commit Workflow
 
-1. `pytest -v` — must pass with **0 failed** and **0 skipped** tests.
-2. `python -m compileall -q packages tests` — must exit cleanly with no syntax errors.
-3. `git diff --check` — must report no whitespace or conflict-marker issues.
-4. Run the CI static sandbox check against `packages/optimus-prime-sandbox` (see [docs/local-verification.md](docs/local-verification.md#1-test--static-hygiene-gate)).
-5. Confirm **zero new Pylance/import errors** in edited files.
+1. Get assigned on an [issue](https://github.com/dewangannitin858-create/Optimus-Prime/issues).
+2. Create a topic branch from `main` (e.g., `git checkout -b feat/your-module`). Note: `main` branch protection expects changes via Pull Requests when enforced.
+3. Use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `ci:`).
+4. Run all mandatory pre-PR checks below before opening your Pull Request targeting `main`.
+5. Complete the checklist in [`.github/pull_request_template.md`](.github/pull_request_template.md) and wait for manual review.
 
-## Security Hygiene Rules
+## Mandatory Pre-PR Checks
 
-- Keep local scratch notes and private planning documents inside gitignored `private/` (see [`.gitignore`](.gitignore)).
-- Never commit `.env` files, credentials, API tokens, private keys, certificates, or local forensic logs.
-- Never weaken or bypass loopback-only restrictions, `dry_run=True` locks, inert `DEEP`/`EXTREME` stubs, sandbox hardening flags, local-only Ollama routing, or SHA-pinned GitHub Actions in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
-- Do not add telemetry, tracking, or external network fallbacks.
-- Report security vulnerabilities **exclusively** via [`SECURITY.md`](SECURITY.md) — never in public issues or PR descriptions.
+Run every command from the repository root (see also [Local Verification Runbook](docs/local-verification.md)):
 
-## Workflow
-1. Request assignment on an [Optimus-Prime issue](https://github.com/dewangannitin858-create/Optimus-Prime/issues).
-2. Create a feature branch (`git checkout -b feat/your-module`).
-3. Commit with clear messages (`feat:`, `fix:`, `docs:`).
-4. Open a Pull Request targeting `main` and wait for review.
+```powershell
+pytest -v
+python -m compileall -q packages tests
+python -m bandit -r packages -ll -ii
+optimus-prime --audit-containers
+git diff --check
+```
+
+Expectations:
+- `pytest -v`: **0 failed, 0 skipped**
+- `python -m compileall -q packages tests`: exit `0`
+- `python -m bandit -r packages -ll -ii`: **0 Medium / 0 High** findings
+- `optimus-prime --audit-containers`: exit `0` with `ok: true` (no new `high`/`critical` findings)
+- `git diff --check`: clean, with zero new Pylance/import errors in edited files
+
+## Security Rules
+
+- Keep local scratch notes and planning docs inside gitignored `private/` (see [`.gitignore`](.gitignore)).
+- Never commit `.env` files, API keys, tokens, credentials, private keys, certificates, or local forensic logs.
+- Never weaken loopback-only restrictions, `dry_run=True` locks, inert `DEEP`/`EXTREME` stubs, sandbox/lab hardening flags, local-only Ollama routing, or SHA-pinned actions in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+- Do not add unsolicited third-party dependencies, telemetry, tracking, or external network fallbacks.
+- Report security vulnerabilities **exclusively** via [`SECURITY.md`](SECURITY.md) — never in public issues or PRs.
+- Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all discussions and reviews.
+
+## Contributors
+
+- **Maintainer:** Nitin Kumar Dewangan ([@dewangannitin858-create](https://github.com/dewangannitin858-create))
+
+Approved Pull Requests and constructive bug reports/feature proposals via [GitHub Issues](https://github.com/dewangannitin858-create/Optimus-Prime/issues) are welcome.
