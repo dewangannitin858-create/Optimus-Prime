@@ -78,6 +78,7 @@ Current recorded baseline: **185 passed, 0 skipped, 0 failed** (including `ATK-0
 ## Verification & Security Docs
 
 - [Security Policy (`SECURITY.md`)](SECURITY.md) — defensive scope, reporting instructions, and safe testing rules
+- [Local Verification Runbook](docs/local-verification.md) — exact verification gates, loopback CLI smoke checks, and audit-checkpoint tamper demo
 - [Changelog (`CHANGELOG.md`)](CHANGELOG.md) — `v0.1.0` summary and known limitations
 - [Round 1 Red-vs-Blue Report](docs/red-vs-blue-report.md) — initial adversarial findings and fixes
 - [Round 2 Red-vs-Blue Report](docs/red-vs-blue-round2-report.md) — `ATK-001`–`ATK-100` results and residual risks
