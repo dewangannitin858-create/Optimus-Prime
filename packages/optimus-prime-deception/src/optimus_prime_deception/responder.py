@@ -14,8 +14,9 @@ from datetime import datetime, timezone
 _SECRET_ASSIGNMENT = re.compile(
     r"(?i)\b(api[_-]?token|api[_-]?key|token|secret|password)\s*[:=]\s*[^\s,;]+"
 )
-_BEARER_VALUE = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]+")
-_WINDOWS_PATH = re.compile(r"(?i)(?<![A-Za-z0-9])[A-Z]:\\(?:[^\s\\]+\\)*[^\s\\]+")
+_BEARER_VALUE = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]+")
+_BASIC_VALUE = re.compile(r"(?i)\bbasic\s+[A-Za-z0-9._~+/=-]+")
+_WINDOWS_PATH = re.compile(r"(?i)(?<![A-Za-z0-9])[A-Z]:[\\/](?:[^\\/\s]+[\\/])*[^\\/\s]+")
 _UNC_PATH = re.compile(r"\\\\[^\s\\]+\\[^\s]+")
 _UNIX_PATH = re.compile(r"(?<![\w:])/(?:[^/\s]+/)*[^/\s]+")
 
@@ -23,6 +24,7 @@ _UNIX_PATH = re.compile(r"(?<![\w:])/(?:[^/\s]+/)*[^/\s]+")
 def _safe_label(value: str) -> str:
     value = _SECRET_ASSIGNMENT.sub(r"\1=<redacted>", value)
     value = _BEARER_VALUE.sub("Bearer <redacted>", value)
+    value = _BASIC_VALUE.sub("Basic <redacted>", value)
     value = _WINDOWS_PATH.sub("<path>", value)
     value = _UNC_PATH.sub("<path>", value)
     value = _UNIX_PATH.sub("<path>", value)

@@ -161,11 +161,19 @@ def create_server(
         raise ValueError("port must be an integer from 1 through 65535")
     application = APIApplication(api_token, limiter)
 
+    class _HardenedHTTPServer(ThreadingHTTPServer):
+        def handle_error(self, request: Any, client_address: Any) -> None:
+            return
+
     class RequestHandler(BaseHTTPRequestHandler):
         server_version = "Optimus-Prime"
         sys_version = ""
+        timeout = 2.0
 
         def do_POST(self) -> None:
+            if self.headers.get_all("Transfer-Encoding"):
+                self._send(APIResponse(400, {"error": "invalid_transfer_encoding"}))
+                return
             authorization_values = self.headers.get_all("Authorization", [])
             if len(authorization_values) != 1:
                 self._send(APIResponse(401, {"error": "unauthorized"}))
@@ -179,10 +187,16 @@ def create_server(
             except ValueError:
                 self._send(APIResponse(400, {"error": "invalid_content_length"}))
                 return
-            if content_length < 0 or content_length > MAX_BODY_BYTES:
+            if content_length < 0:
+                self._send(APIResponse(400, {"error": "invalid_content_length"}))
+                return
+            if content_length > MAX_BODY_BYTES:
                 self._send(APIResponse(413, {"error": "request_too_large"}))
                 return
             body = self.rfile.read(content_length)
+            if len(body) != content_length:
+                self._send(APIResponse(400, {"error": "incomplete_body"}))
+                return
             result = application.dispatch(
                 path=self.path,
                 authorization=authorization_values[0],
@@ -204,8 +218,11 @@ def create_server(
             self.send_header("Pragma", "no-cache")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "no-referrer")
-            self.end_headers()
-            self.wfile.write(encoded)
+            try:
+                self.end_headers()
+                self.wfile.write(encoded)
+            except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError, TimeoutError):
+                return
 
         def send_error(
             self,
@@ -220,4 +237,4 @@ def create_server(
         def log_message(self, format: str, *args: object) -> None:
             return
 
-    return ThreadingHTTPServer((bind_host, port), RequestHandler)
+    return _HardenedHTTPServer((bind_host, port), RequestHandler)
