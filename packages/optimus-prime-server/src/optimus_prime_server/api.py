@@ -5,6 +5,7 @@ import ipaddress
 import json
 import math
 import re
+import socket
 import threading
 import time
 from collections import deque
@@ -13,6 +14,35 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 MAX_BODY_BYTES = 4096
+_MAX_DRAIN_BYTES = 4096
+_MAX_PENDING_CLOSES = 128
+_REJECT_LINGER_SECONDS = 0.25
+
+
+def _drain_buffered_nonblocking(sock: Any, *, max_bytes: int = _MAX_DRAIN_BYTES) -> None:
+    """Drain already-buffered unread request bytes without blocking to avoid TCP RST on close."""
+    try:
+        previous_timeout = sock.gettimeout()
+    except OSError:
+        return
+    try:
+        sock.setblocking(False)
+        remaining = max_bytes
+        while remaining > 0:
+            try:
+                chunk = sock.recv(min(1024, remaining))
+            except (BlockingIOError, OSError):
+                break
+            if not chunk:
+                break
+            remaining -= len(chunk)
+    except OSError:
+        return
+    finally:
+        try:
+            sock.settimeout(previous_timeout)
+        except OSError:
+            pass
 
 
 def _token_entropy(token: str) -> float:
@@ -166,6 +196,7 @@ def create_server(
 
     class _HardenedHTTPServer(ThreadingHTTPServer):
         daemon_threads = True
+        request_queue_size = min(128, max(64, max_concurrent_requests * 2))
 
         def __init__(
             self,
@@ -174,9 +205,74 @@ def create_server(
         ) -> None:
             super().__init__(server_address, handler_cls)
             self._connection_slots = threading.BoundedSemaphore(max_concurrent_requests)
+            self._closing_lock = threading.Lock()
+            self._closing_queue: deque[tuple[float, Any]] = deque()
+            self._closing_stop = threading.Event()
+            self._reaper_thread: threading.Thread | None = None
 
         def handle_error(self, request: Any, client_address: Any) -> None:
             return
+
+        def _enqueue_close(self, request: Any) -> None:
+            evicted: Any = None
+            with self._closing_lock:
+                if self._closing_stop.is_set():
+                    evicted = request
+                else:
+                    self._closing_queue.append((time.monotonic() + _REJECT_LINGER_SECONDS, request))
+                    if len(self._closing_queue) > _MAX_PENDING_CLOSES:
+                        _, evicted = self._closing_queue.popleft()
+                    if self._reaper_thread is None or not self._reaper_thread.is_alive():
+                        self._reaper_thread = threading.Thread(
+                            target=self._reap_closed,
+                            daemon=True,
+                        )
+                        self._reaper_thread.start()
+            if evicted is not None:
+                self.close_request(evicted)
+
+        def _reap_closed(self) -> None:
+            while True:
+                self._closing_stop.wait(0.02)
+                with self._closing_lock:
+                    batch = list(self._closing_queue)
+                    self._closing_queue.clear()
+                keep: list[tuple[float, Any]] = []
+                now = time.monotonic()
+                stopping = self._closing_stop.is_set()
+                for deadline, sock in batch:
+                    should_close = stopping or now >= deadline
+                    if not should_close:
+                        try:
+                            sock.setblocking(False)
+                            chunk = sock.recv(1024)
+                            if not chunk:
+                                should_close = True
+                        except BlockingIOError:
+                            pass
+                        except OSError:
+                            should_close = True
+                    if should_close:
+                        self.close_request(sock)
+                    else:
+                        keep.append((deadline, sock))
+                with self._closing_lock:
+                    if keep:
+                        self._closing_queue.extendleft(reversed(keep))
+                    if not self._closing_queue:
+                        return
+
+        def server_close(self) -> None:
+            self._closing_stop.set()
+            reaper = self._reaper_thread
+            if reaper is not None and reaper.is_alive():
+                reaper.join(timeout=1.0)
+            with self._closing_lock:
+                remaining = [sock for _, sock in self._closing_queue]
+                self._closing_queue.clear()
+            for sock in remaining:
+                self.close_request(sock)
+            super().server_close()
 
         def process_request(self, request: Any, client_address: Any) -> None:
             if not self._connection_slots.acquire(blocking=False):
@@ -208,13 +304,22 @@ def create_server(
                 b"Referrer-Policy: no-referrer\r\n\r\n"
                 + encoded
             )
+            sent = False
             try:
-                request.settimeout(0.5)
+                request.settimeout(0.05)
                 request.sendall(response)
+                sent = True
             except OSError:
                 pass
-            finally:
+            if not sent:
                 self.shutdown_request(request)
+                return
+            try:
+                request.shutdown(socket.SHUT_WR)
+            except OSError:
+                pass
+            _drain_buffered_nonblocking(request)
+            self._enqueue_close(request)
 
     class RequestHandler(BaseHTTPRequestHandler):
         server_version = "Optimus-Prime"
@@ -259,11 +364,12 @@ def create_server(
         def _send(self, response: APIResponse) -> None:
             if self.request_version == "HTTP/0.9":
                 self.request_version = self.protocol_version
-                self.close_connection = True
+            self.close_connection = True
             encoded = json.dumps(response.body, sort_keys=True).encode("utf-8")
             self.send_response(response.status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(encoded)))
+            self.send_header("Connection", "close")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Pragma", "no-cache")
@@ -272,6 +378,9 @@ def create_server(
             try:
                 self.end_headers()
                 self.wfile.write(encoded)
+                self.wfile.flush()
+                if response.status >= 400:
+                    _drain_buffered_nonblocking(self.connection)
             except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError, TimeoutError):
                 return
 
