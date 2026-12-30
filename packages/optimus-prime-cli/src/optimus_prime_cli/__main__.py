@@ -5,7 +5,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from optimus_prime_doctor import analyze_jsonl_events, generate_supply_chain_manifest
+from optimus_prime_doctor import (
+    analyze_jsonl_events,
+    audit_containers,
+    generate_supply_chain_manifest,
+)
 from optimus_prime_skillogy import PlaybookError, load_playbook
 
 from .diagnostics import audit_ports, check_ssl, validate_host, verify_firewall
@@ -19,6 +23,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--json", action="store_true", dest="as_json")
     parser.add_argument("--sbom", action="store_true")
     parser.add_argument("--analyze-events", metavar="PATH")
+    parser.add_argument("--audit-containers", nargs="?", const=".", metavar="PATH")
     return parser
 
 
@@ -68,6 +73,14 @@ def main() -> int:
             sanitized = "".join(ch for ch in str(error) if 32 <= ord(ch) <= 126)[:200]
             parser.error(sanitized)
         print(json.dumps(analysis, sort_keys=True))
+        return 0
+    if arguments.audit_containers is not None:
+        try:
+            audit_report = audit_containers(arguments.audit_containers)
+        except (OSError, ValueError) as error:
+            sanitized = "".join(ch for ch in str(error) if 32 <= ord(ch) <= 126)[:200]
+            parser.error(sanitized)
+        print(json.dumps(audit_report, sort_keys=True))
         return 0
     try:
         report = run(arguments.playbook, arguments.host, arguments.ssl_host)

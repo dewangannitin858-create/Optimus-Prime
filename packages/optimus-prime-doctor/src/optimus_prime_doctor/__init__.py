@@ -12,6 +12,7 @@ from .audit_log import (
     verify_audit_checkpoint,
     verify_audit_log,
 )
+from .container_audit import audit_containers
 from .doctor import (
     IntegrityResult,
     create_hash_baseline,
@@ -31,6 +32,7 @@ __all__ = [
     "IntegrityResult",
     "analyze_jsonl_events",
     "append_audit_event",
+    "audit_containers",
     "create_hash_baseline",
     "export_audit_checkpoint",
     "generate_supply_chain_manifest",
