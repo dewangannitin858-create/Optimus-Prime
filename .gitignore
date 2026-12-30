@@ -27,3 +27,6 @@ reports/
 Thumbs.db
 .vscode/
 *.code-workspace
+
+# Local Private Notes (NEVER COMMIT)
+private/
