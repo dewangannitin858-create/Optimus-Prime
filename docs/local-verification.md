@@ -45,6 +45,7 @@ The `optimus-prime` CLI is **read-only** and restricted to `localhost` or loopba
 - `--host HOST` (default: `127.0.0.1`)
 - `--ssl-host SSL_HOST` (optional loopback override for `CHECK_SSL`)
 - `--json` (emit JSON output)
+- `--sbom` (print deterministic local supply-chain JSON manifest and exit without running host checks)
 
 > [!IMPORTANT]
 > **Relative `--playbook` path resolution:** [`load_playbook()`](../packages/optimus-prime-skillogy/src/optimus_prime_skillogy/loader.py) resolves relative paths beneath `<cwd>/playbooks`. From the repository root, pass `--playbook normal-audit.yaml` — passing `--playbook playbooks/normal-audit.yaml` resolves to `playbooks/playbooks/normal-audit.yaml` and fails closed with exit code `2` (`optimus-prime: error: playbook path must resolve to a file under playbooks/`).
@@ -64,6 +65,16 @@ Expected behavior:
 - Every result entry includes `"read_only": true`.
 - `SCAN_DEFAULT_CREDS` always reports `status: "not_executed"` (`"Credential checks are not implemented."`).
 - `AUDIT_PORTS` (`open_tcp_ports`), `CHECK_SSL`, and `VERIFY_FIREWALL` statuses vary based on the local host's open loopback ports, TLS listener, OS firewall tool availability, and permissions.
+
+### Local Supply-Chain Manifest (`--sbom`)
+
+```powershell
+optimus-prime --sbom
+```
+
+`--sbom` is read-only, writes zero files, performs no network or host-audit checks, and works identically with or without `--json`. It outputs deterministic JSON from [`optimus_prime_doctor.sbom`](../packages/optimus-prime-doctor/src/optimus_prime_doctor/sbom.py) containing `schema_version`, `python_version`, sorted installed `packages` (via `importlib.metadata`), and SHA-256 digests of security-critical repository files (`pyproject.toml`, `.github/workflows/ci.yml`, `playbooks/*.yaml`, `packages/optimus-prime-sandbox/Dockerfile`, `packages/optimus-prime-sandbox/docker-compose.yml`, `lab/docker-compose.lab.yml`). It confines all reads inside the repository root, rejects symlinks/junctions, and never inspects `.env`, `private/`, `secrets/`, or key/certificate files.
+
+> **Note:** `--sbom` is a local integrity manifest only. Signed external CycloneDX/SPDX SBOM generation and hash-locked dependency pins remain a follow-up hardening step.
 
 ## 3. Tamper-Evidence & External Checkpoint Proof
 

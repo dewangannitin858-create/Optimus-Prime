@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 from typing import Any
 
+from optimus_prime_doctor import generate_supply_chain_manifest
 from optimus_prime_skillogy import PlaybookError, load_playbook
 
 from .diagnostics import audit_ports, check_ssl, validate_host, verify_firewall
@@ -15,6 +17,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--ssl-host")
     parser.add_argument("--json", action="store_true", dest="as_json")
+    parser.add_argument("--sbom", action="store_true")
     return parser
 
 
@@ -50,6 +53,13 @@ def run(playbook_path: str, host: str, ssl_host: str | None) -> dict[str, Any]:
 def main() -> int:
     parser = _build_parser()
     arguments = parser.parse_args()
+    if arguments.sbom:
+        try:
+            manifest = generate_supply_chain_manifest(Path.cwd())
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        print(json.dumps(manifest, sort_keys=True))
+        return 0
     try:
         report = run(arguments.playbook, arguments.host, arguments.ssl_host)
     except (PlaybookError, ValueError) as error:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import http.client
+import io
 import json
 import logging
 import os
@@ -266,7 +267,9 @@ def test_router_blocks_redirects_and_ignores_proxy_environment(
     original_build_opener = urllib.request.build_opener
     supplied_handlers: list[object] = []
 
-    def build_without_environment_proxy(*handlers: object):
+    def build_without_environment_proxy(
+        *handlers: urllib.request.BaseHandler | type[urllib.request.BaseHandler],
+    ):
         supplied_handlers.extend(handlers)
         return original_build_opener(*handlers)
 
@@ -287,12 +290,14 @@ def test_router_blocks_redirects_and_ignores_proxy_environment(
     ]
     assert redirect_handlers
     request = urllib.request.Request("http://127.0.0.1:11434/api/generate")
+    redirect_headers = http.client.HTTPMessage()
+    redirect_headers["Location"] = "http://192.0.2.10/collect"
     redirect = redirect_handlers[0].redirect_request(
         request,
-        None,
+        io.BytesIO(),
         307,
         "Temporary Redirect",
-        {"Location": "http://192.0.2.10/collect"},
+        redirect_headers,
         "http://192.0.2.10/collect",
     )
     assert redirect is None

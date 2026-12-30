@@ -7,7 +7,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from typing import Any
+from http.client import HTTPMessage
+from typing import IO, Any
 
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
 MAX_RESPONSE_BYTES = 1_000_000
@@ -23,13 +24,13 @@ class LocalModelResult:
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(
         self,
-        request: urllib.request.Request,
-        response: Any,
+        req: urllib.request.Request,
+        fp: IO[bytes],
         code: int,
-        message: str,
-        headers: Any,
-        new_url: str,
-    ) -> None:
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
         return None
 
 

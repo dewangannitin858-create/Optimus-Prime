@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import http.client
+import io
 import ipaddress
 import json
 import logging
@@ -454,6 +456,12 @@ def test_ATK_044_external_ipv6_model_origin_is_rejected() -> None:
         OllamaRouter("http://[2001:4860:4860::8888]:11434")
 
 
+def _redirect_headers(location: str) -> http.client.HTTPMessage:
+    headers = http.client.HTTPMessage()
+    headers["Location"] = location
+    return headers
+
+
 @pytest.mark.parametrize("status", [301], ids=["ATK-045"])
 def test_ATK_045_redirect_301_is_not_followed(status: int) -> None:
     router = OllamaRouter()
@@ -465,7 +473,7 @@ def test_ATK_045_redirect_301_is_not_followed(status: int) -> None:
     request = urllib.request.Request("http://127.0.0.1:11434/api/generate")
     assert (
         handler.redirect_request(
-            request, None, status, "Moved", {"Location": "http://192.0.2.1/"},
+            request, io.BytesIO(), status, "Moved", _redirect_headers("http://192.0.2.1/"),
             "http://192.0.2.1/",
         )
         is None
@@ -483,7 +491,7 @@ def test_ATK_046_redirect_302_is_not_followed(status: int) -> None:
     request = urllib.request.Request("http://127.0.0.1:11434/api/generate")
     assert (
         handler.redirect_request(
-            request, None, status, "Found", {"Location": "https://example.invalid/"},
+            request, io.BytesIO(), status, "Found", _redirect_headers("https://example.invalid/"),
             "https://example.invalid/",
         )
         is None
@@ -501,7 +509,7 @@ def test_ATK_047_redirect_307_is_not_followed(status: int) -> None:
     request = urllib.request.Request("http://127.0.0.1:11434/api/generate")
     assert (
         handler.redirect_request(
-            request, None, status, "Temporary", {"Location": "http://192.0.2.2/"},
+            request, io.BytesIO(), status, "Temporary", _redirect_headers("http://192.0.2.2/"),
             "http://192.0.2.2/",
         )
         is None
@@ -519,7 +527,7 @@ def test_ATK_048_redirect_308_is_not_followed(status: int) -> None:
     request = urllib.request.Request("http://127.0.0.1:11434/api/generate")
     assert (
         handler.redirect_request(
-            request, None, status, "Permanent", {"Location": "http://192.0.2.3/"},
+            request, io.BytesIO(), status, "Permanent", _redirect_headers("http://192.0.2.3/"),
             "http://192.0.2.3/",
         )
         is None
@@ -534,7 +542,9 @@ def test_ATK_049_proxy_environment_and_alternate_dns_are_ignored(
     original_build = urllib.request.build_opener
     supplied: list[object] = []
 
-    def capture(*handlers: object):
+    def capture(
+        *handlers: urllib.request.BaseHandler | type[urllib.request.BaseHandler],
+    ):
         supplied.extend(handlers)
         return original_build(*handlers)
 
