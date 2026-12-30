@@ -8,6 +8,33 @@ All notable changes to **Optimus-Prime** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased — v0.2.0 prep]
+
+Prepares the Phase 2 hardening release (no git tag pushed). All checks remain loopback-only and read-only, `containment_node` / `auto_patcher_node` remain locked to `dry_run=True`, and `DEEP` / `EXTREME` remain inert stubs.
+
+### Added
+
+- **Local-first supply-chain manifest (`--sbom`):** Stdlib-only `optimus_prime_doctor.sbom` (`generate_supply_chain_manifest`, `verify_supply_chain_manifest`) producing deterministic package metadata and SHA-256 digests of critical repository files with symlink/junction/hard-link confinement and `.env`/`private/`/`secrets/` exclusion.
+- **Explainable behavioral anomaly detector (`--analyze-events PATH`):** Stdlib-only `optimus_prime_doctor.anomaly` (`shannon_entropy`, `BehavioralBaseline`, `AnomalyDetector`, `analyze_jsonl_events`, `record_anomaly_alert`) with bounded, link-safe JSONL analysis and hash-chained alert logging. Heuristic detection is not a replacement for a full EDR/SIEM or live Linux kernel isolation.
+- **Static container, Podman gateway & DB-init policy auditor (`--audit-containers [PATH]`):** Stdlib-only `optimus_prime_doctor.container_audit` (`audit_containers`) checking Dockerfiles, Compose/Podman/gateway YAML & TOML, and DB-init SQL/shell/`pg_hba.conf` files with redacted snippets and strict root/link/size confinement.
+- **Concurrent connection cap (`optimus-prime-server`):** Added `max_concurrent_requests: int = 32` backed by `threading.BoundedSemaphore`, returning HTTP `503 Service Unavailable` (`{"error": "server_busy"}`) with mandatory security headers and zero leaked slots.
+- **Expanded ReDoS-safe deception redaction (`optimus-prime-deception`):** Linear-time redaction for JWT-like `eyJ...` tokens, `Cookie`/`Set-Cookie` headers, sensitive URL query parameters, credential prefixes (`ghp_`, `github_pat_`, `sk-`, `AKIA`), UNC paths, and sensitive Linux paths (`/etc`, `/home`, `/root`).
+- **Round 3–6 audits & regression suites:** Added `tests/test_supply_chain.py`, `tests/test_cyber_arena.py` (`ARENA-001`–`ARENA-035`), `tests/test_cyber_arena_round5.py`, `tests/test_container_audit.py`, `docs/local-verification.md`, `docs/real-world-audit-round3.md`, `docs/cyber-arena-round4.md`, and `docs/cyber-arena-round5.md`.
+
+### Fixed
+
+- **Malformed HTTP/0.9 CRLF header suppression (Round 3, `R3-01`):** `RequestHandler._send()` upgrades `HTTP/0.9` to `self.protocol_version` (`HTTP/1.0`) and closes the connection so malformed CRLF request lines always emit an HTTP status line and mandatory security headers.
+- **HTTP framing, Slowloris timeout, and deception redaction gaps (Round 4):** Added `RequestHandler.timeout = 2.0`, `_HardenedHTTPServer.handle_error()`, `Transfer-Encoding` smuggling rejection (`400`), negative `Content-Length` (`400`), truncated body rejection (`400`), and `Basic` credential / forward-slash Windows path redaction.
+- **Linux TCP `RST` and accept-backlog hardening:** Raised `_HardenedHTTPServer.request_queue_size` from `5` to `min(128, max(64, max_concurrent_requests * 2))`, added `Connection: close`, `wfile.flush()`, cross-platform non-blocking bounded request draining (`_drain_buffered_nonblocking`), and a single bounded lazy daemon reaper for `503` half-closed rejections.
+- **Type signature alignment & CI concurrency:** Aligned `_NoRedirect.redirect_request` override and test opener/redirect signatures; added top-level `concurrency` (`cancel-in-progress: true`) in `.github/workflows/ci.yml` while preserving SHA pins and `permissions: contents: read`.
+
+### Known Limitations
+
+- Sandbox and lab Compose configurations are statically audited only; live Linux Docker execution has not been performed yet.
+- Dependencies are version-pinned rather than hash-locked, `--sbom` is a local integrity manifest rather than a signed external CycloneDX/SPDX SBOM, and `packages/optimus-prime-sandbox/Dockerfile` (`python:3.12.10-slim`) is not yet digest-pinned (`DOCKER-003` medium finding).
+- Heuristic anomaly detection (`--analyze-events`) is not a replacement for a full EDR/SIEM or OS-level kernel isolation.
+- `DEEP`/`EXTREME` remain inert stubs, `containment_node`/`auto_patcher_node` remain locked to `dry_run=True`, `SCAN_DEFAULT_CREDS` returns `not_executed`, and independent third-party penetration testing remains required before production claims.
+
 ## [0.1.0] - 2026-12-30
 
 Initial public defensive foundation (`v0.1.0`). All diagnostics are loopback-only and read-only; containment and patch-planning interfaces remain locked to `dry_run=True`; `DEEP` and `EXTREME` remain inert stubs.
