@@ -28,5 +28,6 @@ Thumbs.db
 .vscode/
 *.code-workspace
 
-# Local Private Notes (NEVER COMMIT)
+# Local Private Notes & Runtime State (NEVER COMMIT)
 private/
+.runtime/
