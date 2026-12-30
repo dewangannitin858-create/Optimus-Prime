@@ -11,22 +11,36 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 
+_COOKIE_HEADER = re.compile(r"(?i)\b(set-cookie|cookie)\s*:\s*[^\r\n]+")
+_QUERY_SECRET = re.compile(
+    r"(?i)([?&](?:token|access_token|api[_-]?key|apikey|key|secret|password|sig)=)[^&\s#]+"
+)
 _SECRET_ASSIGNMENT = re.compile(
     r"(?i)\b(api[_-]?token|api[_-]?key|token|secret|password)\s*[:=]\s*[^\s,;]+"
 )
 _BEARER_VALUE = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]+")
 _BASIC_VALUE = re.compile(r"(?i)\bbasic\s+[A-Za-z0-9._~+/=-]+")
-_WINDOWS_PATH = re.compile(r"(?i)(?<![A-Za-z0-9])[A-Z]:[\\/](?:[^\\/\s]+[\\/])*[^\\/\s]+")
+_JWT_TOKEN = re.compile(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*")
+_CRED_PREFIX = re.compile(
+    r"\b(?:ghp_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16})\b"
+)
 _UNC_PATH = re.compile(r"\\\\[^\s\\]+\\[^\s]+")
-_UNIX_PATH = re.compile(r"(?<![\w:])/(?:[^/\s]+/)*[^/\s]+")
+_WINDOWS_PATH = re.compile(r"(?i)(?<![A-Za-z0-9])[A-Z]:[\\/](?:[^\\/\s]+[\\/])*[^\\/\s]+")
+_SENSITIVE_LINUX_PATH = re.compile(r"(?<![\w/])/(?:etc|home|root)(?:/[^\s;,)'\"]*)?")
+_UNIX_PATH = re.compile(r"(?<![\w:/])/(?:[^/\s]+/)*[^/\s]+")
 
 
 def _safe_label(value: str) -> str:
+    value = _COOKIE_HEADER.sub(r"\1: <redacted>", value)
+    value = _QUERY_SECRET.sub(r"\1<redacted>", value)
     value = _SECRET_ASSIGNMENT.sub(r"\1=<redacted>", value)
     value = _BEARER_VALUE.sub("Bearer <redacted>", value)
     value = _BASIC_VALUE.sub("Basic <redacted>", value)
-    value = _WINDOWS_PATH.sub("<path>", value)
+    value = _JWT_TOKEN.sub("<jwt>", value)
+    value = _CRED_PREFIX.sub("<redacted>", value)
     value = _UNC_PATH.sub("<path>", value)
+    value = _WINDOWS_PATH.sub("<path>", value)
+    value = _SENSITIVE_LINUX_PATH.sub("<path>", value)
     value = _UNIX_PATH.sub("<path>", value)
     return re.sub(r"[^A-Za-z0-9 _.-]", "", value)
 

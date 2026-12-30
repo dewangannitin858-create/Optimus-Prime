@@ -155,15 +155,66 @@ def create_server(
     host: str = "127.0.0.1",
     port: int = 8765,
     limiter: RateLimiter | None = None,
+    max_concurrent_requests: int = 32,
 ) -> ThreadingHTTPServer:
     bind_host = _validate_loopback(host)
     if type(port) is not int or not 1 <= port <= 65535:
         raise ValueError("port must be an integer from 1 through 65535")
+    if type(max_concurrent_requests) is not int or max_concurrent_requests < 1:
+        raise ValueError("max_concurrent_requests must be a positive integer")
     application = APIApplication(api_token, limiter)
 
     class _HardenedHTTPServer(ThreadingHTTPServer):
+        daemon_threads = True
+
+        def __init__(
+            self,
+            server_address: tuple[str, int],
+            handler_cls: type[BaseHTTPRequestHandler],
+        ) -> None:
+            super().__init__(server_address, handler_cls)
+            self._connection_slots = threading.BoundedSemaphore(max_concurrent_requests)
+
         def handle_error(self, request: Any, client_address: Any) -> None:
             return
+
+        def process_request(self, request: Any, client_address: Any) -> None:
+            if not self._connection_slots.acquire(blocking=False):
+                self._reject_busy(request)
+                return
+            try:
+                super().process_request(request, client_address)
+            except BaseException:
+                self._connection_slots.release()
+                raise
+
+        def process_request_thread(self, request: Any, client_address: Any) -> None:
+            try:
+                super().process_request_thread(request, client_address)
+            finally:
+                self._connection_slots.release()
+
+        def _reject_busy(self, request: Any) -> None:
+            encoded = json.dumps({"error": "server_busy"}, sort_keys=True).encode("utf-8")
+            response = (
+                b"HTTP/1.1 503 Service Unavailable\r\n"
+                b"Content-Type: application/json\r\n"
+                + f"Content-Length: {len(encoded)}\r\n".encode("ascii")
+                + b"Connection: close\r\n"
+                b"X-Content-Type-Options: nosniff\r\n"
+                b"Cache-Control: no-store\r\n"
+                b"Pragma: no-cache\r\n"
+                b"X-Frame-Options: DENY\r\n"
+                b"Referrer-Policy: no-referrer\r\n\r\n"
+                + encoded
+            )
+            try:
+                request.settimeout(0.5)
+                request.sendall(response)
+            except OSError:
+                pass
+            finally:
+                self.shutdown_request(request)
 
     class RequestHandler(BaseHTTPRequestHandler):
         server_version = "Optimus-Prime"
