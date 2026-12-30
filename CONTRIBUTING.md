@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/optimus-prime-logo.jpg" alt="Optimus-Prime Logo" width="180" />
+</p>
+
 # Contributing to Optimus-Prime
 
 Thank you for your interest in **Optimus-Prime**. To

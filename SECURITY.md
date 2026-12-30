@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/optimus-prime-logo.jpg" alt="Optimus-Prime Logo" width="180" />
+</p>
+
 # Optimus-Prime Security Policy
 
 ## Scope & Defensive-Only Statement
