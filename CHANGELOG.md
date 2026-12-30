@@ -1,0 +1,43 @@
+<p align="center">
+  <img src="assets/optimus-prime-logo.jpg" alt="Optimus-Prime Logo" width="180" />
+</p>
+
+# Changelog
+
+All notable changes to **Optimus-Prime** will be documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-30
+
+Initial public defensive foundation (`v0.1.0`). All diagnostics are loopback-only and read-only; containment and patch-planning interfaces remain locked to `dry_run=True`; `DEEP` and `EXTREME` remain inert stubs.
+
+### Added
+
+- **Modular 8-package workspace (`optimus-prime-*` / `optimus_prime_*`):**
+  - `optimus-prime-cli`: Loopback-only, read-only CLI (`optimus-prime`) supporting `--playbook`, `--host`, `--ssl-host`, and `--json`. Covers `AUDIT_PORTS` (fixed TCP set), `CHECK_SSL` (TLS 1.2/1.3), and `VERIFY_FIREWALL`; `SCAN_DEFAULT_CREDS` returns `not_executed`.
+  - `optimus-prime-skillogy`: Hardened YAML playbook loader and inert `DEEP`/`EXTREME` interface stubs.
+  - `optimus-prime-langgraph`: Allowlisted graph config (`multitask_strategy: "interrupt"`), JSON-bounded `sentinel_agent_node`, and `containment_node`/`auto_patcher_node` locked to `dry_run=True` with `side_effects_performed=False`.
+  - `optimus-prime-litellm`: Local-only `OllamaRouter` restricted to loopback HTTP `http://127.0.0.1:11434` (no IPv4-mapped IPv6, proxy discovery and redirects disabled, 2s timeout, 1 MB response cap, zero remote fallback or telemetry).
+  - `optimus-prime-server`: Loopback-only HTTP API (`POST /v1/status`) with URL-safe high-entropy `Bearer` token checks (`hmac.compare_digest`), duplicate-header rejection, per-peer rate limiting, body/JSON depth limits, and defensive response headers (`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`).
+  - `optimus-prime-deception`: In-process `DecoyResponder` and thread-safe, rate-limited `TarpitLogger` with credential/path redaction and control-character sanitization (no sockets opened).
+  - `optimus-prime-doctor`: Read-only startup/process inspection, root-confined SHA-256 baselines (64 MiB ceiling, symlink/junction/hard-link rejection), and canonical SHA-256 hash-chained audit logs (`audit_log.py`) with external checkpoint (`record_count` + `head_sha256`) export and verification.
+  - `optimus-prime-sandbox`: Hardened `Dockerfile`, `docker-compose.yml`, and `.dockerignore` (non-root `10001:10001`, read-only root filesystem, `cap_drop: [ALL]`, `no-new-privileges:true`, `network_mode: none`, CPU/memory/PID caps, `noexec,nosuid` tmpfs).
+- **Hardened YAML loader & playbook (`playbooks/normal-audit.yaml`):** 64 KiB bounded reads, symlink/junction/identity checks, path-traversal and Windows ADS/trailing dot-space rejection, `yaml.SafeLoader` parsing, merge-key and duplicate-key rejection, and strict schema validation.
+- **Adversarial verification suite:** 100 isolated adversarial tests (`ATK-001`–`ATK-100`) plus AST-aware source hygiene checks covering aliased dynamic execution and secret patterns (`185` total passing tests, `0` failed, `0` skipped on Python `3.12+`).
+- **CI, security policy, and lab blueprint:** Least-privilege, SHA-pinned GitHub Actions workflow (`.github/workflows/ci.yml`), `SECURITY.md`, Round 1 and Round 2 hardening reports (`docs/red-vs-blue-report.md`, `docs/red-vs-blue-round2-report.md`), and the air-gapped lab blueprint (`lab/docker-compose.lab.yml`, `docs/red-vs-blue-lab-guide.md`).
+- **Governance & contributor documentation:** `CHANGELOG.md`, `playbooks/README.md`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/bug_report.md`, `.github/ISSUE_TEMPLATE/feature_request.md`, and `.gitignore` coverage for `private/`.
+
+### Security
+
+- Enforced exact version pins in `pyproject.toml` (`PyYAML==6.0.3`, `pytest==9.2.0`, `setuptools==80.9.0`) and Python `>=3.12` compatibility.
+- Locked all graph remediation nodes to `dry_run=True` and required `multitask_strategy: "interrupt"`.
+- Blocked IPv6 zone identifiers, non-loopback/mapped loopback bypasses, non-ASCII/duplicate `Authorization` headers, hard-linked baseline files, and credential/path leakage in deception logs.
+
+### Known Limitations
+
+- Sandbox and lab Compose configurations are statically audited only; live Docker runtime execution on Linux has not been performed yet.
+- Dependencies are not yet hash-locked or accompanied by a signed SBOM, and the sandbox base image tag (`python:3.12.10-slim`) is not digest-pinned.
+- Audit checkpoints detect full-log rewrites only when the trusted checkpoint is stored independently off-host.
+- `DEEP` and `EXTREME` interfaces remain inert stubs, and `SCAN_DEFAULT_CREDS` returns `not_executed`.
+- Independent third-party penetration testing is still required before production or high-assurance claims.

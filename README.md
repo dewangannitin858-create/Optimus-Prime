@@ -1,56 +1,101 @@
-# Optimus-Prime
+<p align="center">
+  <img src="assets/optimus-prime-logo.jpg" alt="Optimus-Prime Logo" width="420" />
+</p>
 
-**Optimus-Prime** is a local-first defensive diagnostics
-and security-hardening project. It provides bounded checks and safety-focused
-interfaces; it is not an offensive exploitation framework.
+<h1 align="center">Optimus-Prime</h1>
 
-## Supported environment
+<p align="center">
+  <em>A local-first, AI-powered defensive security framework designed to detect, analyze, respond to, and recover from cyber threats.</em>
+</p>
 
-- Python 3.12 or newer
-- Current local verification: **185 passed, 0 skipped, 0 failed**
-- `python -m compileall -q packages tests` completes successfully
+<p align="center">
+  <a href="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml"><img src="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12+" /></a>
+  <a href="docs/red-vs-blue-round2-report.md"><img src="https://img.shields.io/badge/Tests-185%20passed-2ea44f" alt="Verified Tests: 185 passed" /></a>
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-Policy-1f6feb" alt="Security Policy" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Source--Available-6e7781" alt="License: All Rights Reserved (Source-Available)" /></a>
+</p>
 
-## Install and run
+> [!IMPORTANT]
+> **Status — `v0.1.0` (Early-Stage Hardened Foundation):** Optimus-Prime is currently a bounded, defensive prototype, not production-certified software. Diagnostics are **loopback-only** and **read-only**, containment and auto-patcher nodes are locked to **`dry_run=True`** (even when approved), and `DEEP` / `EXTREME` interfaces are intentionally **inert stubs**. No telemetry, tracking, or external LLM fallback is configured.
+
+## Identity Pillars
+
+| Pillar | `v0.1.0` Built vs. Phase 2 Planned |
+| --- | --- |
+| **Autonomous** | **Built (`v0.1.0`):** Playbook-driven read-only CLI audit checks, JSON-bounded `sentinel_agent_node` observation validation, and containment/patch-simulation nodes locked to `dry_run=True` with `side_effects_performed=False`. **Planned (Phase 2):** Supervised defensive workflows validated inside isolated Linux labs. |
+| **Resilient** | **Built (`v0.1.0`):** Bounded inputs and timeouts, fail-closed auth and rate limiting, canonical SHA-256 hash-chained audit logs with external checkpoint verification, and hardened non-root/read-only container configs. **Planned (Phase 2):** Live Linux Docker runtime verification and recovery testing. |
+| **Adaptive** | **Built (`v0.1.0`):** Modular 8-package workspace, strict playbook schema (`NORMAL` active; `DEEP`/`EXTREME` inert stubs), and local Ollama router interface with strict no-fallback behavior. **Planned (Phase 2):** Expanded defensive checks and vetted active-defense validation. |
+| **Transparent** | **Built (`v0.1.0`):** Structured JSON CLI output, verifiable audit chains, `ATK-001`–`ATK-100` adversarial test reports, least-privilege SHA-pinned CI, and documented limitations. **Planned (Phase 2):** Dependency hash-locking, signed SBOM, and digest-pinned container base images. |
+| **Local-First** | **Built (`v0.1.0`):** Loopback-only CLI and HTTP API, local Ollama (`http://127.0.0.1:11434`) only with proxies and redirects disabled, zero telemetry, and an internal-only lab Compose blueprint. **Planned (Phase 2):** Offline-staged container execution with independent off-host checkpointing. |
+
+## Workspace Architecture
+
+All packages, Python imports, console commands, and documentation use `optimus-prime` / `optimus_prime` identifiers.
+
+| Package | Python Module | Current Role (`v0.1.0`) |
+| --- | --- | --- |
+| `packages/optimus-prime-cli` | `optimus_prime_cli` | Loopback-only, read-only CLI (`optimus-prime`) for `AUDIT_PORTS` (fixed TCP set), `CHECK_SSL` (TLS 1.2/1.3), and `VERIFY_FIREWALL`; `SCAN_DEFAULT_CREDS` returns `not_executed`. |
+| `packages/optimus-prime-skillogy` | `optimus_prime_skillogy` | Hardened YAML playbook loader (64 KiB cap, path/link/ADS/duplicate/merge-key checks, strict schema) and inert `DEEP` / `EXTREME` interface stubs. |
+| `packages/optimus-prime-langgraph` | `optimus_prime_langgraph` | Allowlisted graph config (`multitask_strategy: "interrupt"`), JSON-bounded `sentinel_agent_node`, and `containment_node` / `auto_patcher_node` locked to `dry_run=True`. |
+| `packages/optimus-prime-litellm` | `optimus_prime_litellm` | Local-only `OllamaRouter` (`http://127.0.0.1:11434`, loopback IP only, no IPv4-mapped IPv6, proxies and redirects disabled, 2s timeout, 1 MB cap, no external fallback). |
+| `packages/optimus-prime-server` | `optimus_prime_server` | Loopback-only, authenticated (`Bearer` token with entropy heuristic and `compare_digest`), rate-limited HTTP API serving `POST /v1/status` with strict body limits and defensive headers. |
+| `packages/optimus-prime-deception` | `optimus_prime_deception` | In-process `DecoyResponder` and thread-safe, rate-limited `TarpitLogger` with credential/path redaction and control-character sanitization (opens no sockets). |
+| `packages/optimus-prime-doctor` | `optimus_prime_doctor` | Read-only startup/process inspection, root-confined SHA-256 baselines (64 MiB cap, symlink/junction/hard-link checks), and canonical SHA-256 hash-chained audit logs with external checkpoint export/verify. |
+| `packages/optimus-prime-sandbox` | *(container config)* | Hardened `Dockerfile`, `docker-compose.yml`, and `.dockerignore` (non-root `10001:10001`, read-only root, `cap_drop: [ALL]`, `no-new-privileges`, `network_mode: none`, CPU/memory/PID caps, `noexec,nosuid` tmpfs). |
+
+## Quick Start
+
+Requires **Python 3.12+** (`PyYAML==6.0.3`; dev tests use `pytest==9.2.0`).
+
+### Install
 
 ```powershell
 git clone https://github.com/dewangannitin858-create/Optimus-Prime.git
 cd Optimus-Prime
 python -m pip install -e ".[dev]"
+```
+
+### Run the Read-Only CLI
+
+```powershell
+optimus-prime --help
+optimus-prime --playbook normal-audit.yaml --host 127.0.0.1
 optimus-prime --playbook normal-audit.yaml --host 127.0.0.1 --json
 ```
 
-Diagnostics are restricted to loopback and are read-only. Containment and
-patch-planning interfaces keep `dry_run=True`; approval alone never performs a
-side effect. Deep and Extreme are intentionally inert stubs.
+Use `--ssl-host <loopback>` to override the loopback target used specifically for `CHECK_SSL`. All hosts are restricted to `localhost` or loopback IP addresses.
 
-## Security boundaries
+### Verify Locally
 
-- The local model router targets local Ollama only, with no remote fallback.
-- The HTTP API is loopback-only, authenticated, rate-limited, and bounded.
-- The sandbox and lab configurations use non-root identities, read-only
-  filesystems, dropped capabilities, no-new-privileges, and resource limits.
-- Lab services use an internal-only network and have no published ports, host
-  mounts, or Docker socket.
-- Audit-log checkpoints contain a record count and head SHA-256. Store trusted
-  checkpoints independently off-host; storing one beside its log cannot detect
-  a full local rewrite. See [audit_log.py](packages/optimus-prime-doctor/src/optimus_prime_doctor/audit_log.py).
-- No telemetry, tracking, or external LLM fallback is configured.
+```powershell
+pytest -v
+python -m compileall -q packages tests
+```
 
-## Package identities
+Current recorded baseline: **185 passed, 0 skipped, 0 failed** (including `ATK-001`–`ATK-100` adversarial checks and AST-aware source hygiene checks).
 
-Package folders, Python modules/imports, distribution metadata, console
-command, and public documentation use `optimus-prime` / `optimus_prime`
-identifiers.
+## Verification & Security Docs
 
-## Verification and policy
+- [Security Policy (`SECURITY.md`)](SECURITY.md) — defensive scope, reporting instructions, and safe testing rules
+- [Changelog (`CHANGELOG.md`)](CHANGELOG.md) — `v0.1.0` summary and known limitations
+- [Round 1 Red-vs-Blue Report](docs/red-vs-blue-report.md) — initial adversarial findings and fixes
+- [Round 2 Red-vs-Blue Report](docs/red-vs-blue-round2-report.md) — `ATK-001`–`ATK-100` results and residual risks
+- [Air-Gapped Lab Blueprint](docs/red-vs-blue-lab-guide.md) — isolated Linux VM/Docker setup blueprint (`lab/docker-compose.lab.yml`)
+- [Playbook Schema & Safety Guide](playbooks/README.md) — `normal-audit.yaml` format and loader enforcement rules
 
-Read the [Security Policy](SECURITY.md), [Round 1 report](docs/red-vs-blue-report.md),
-[Round 2 report](docs/red-vs-blue-round2-report.md), and
-[Part 22 isolated lab guide](docs/red-vs-blue-lab-guide.md). The lab document
-is a blueprint only: Docker runtime verification on Linux has not been
-performed. Dependencies are not yet hash-locked or covered by a signed SBOM,
-the base image is not digest-pinned, and independent third-party pentesting is
-still required before production or high-assurance claims.
+> **Audit checkpoints:** `optimus_prime_doctor.audit_log` exports a record count and head SHA-256 checkpoint. Store trusted checkpoints independently off-host; storing a checkpoint beside its log cannot detect a full local rewrite.
+
+## Honest Limitations & Roadmap
+
+- **Live Linux Docker lab verification:** Sandbox and lab Compose files are statically audited only; Docker runtime execution on Linux has not been performed yet.
+- **Dependency hash-locking & SBOM:** Versions are exact-pinned in `pyproject.toml`, but dependencies are not yet hash-locked or covered by a signed SBOM.
+- **Digest-pinned base images:** `packages/optimus-prime-sandbox/Dockerfile` uses a patch-version tag (`python:3.12.10-slim`) rather than an immutable digest pin.
+- **Active defense validation & independent review:** `DEEP` and `EXTREME` interfaces remain inert stubs, `SCAN_DEFAULT_CREDS` returns `not_executed`, and independent third-party penetration testing is still required before production or high-assurance claims.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a Pull Request. Please report security issues privately using [SECURITY.md](SECURITY.md) rather than public issues.
 
 ## License
 
