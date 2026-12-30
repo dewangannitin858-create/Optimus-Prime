@@ -11,7 +11,7 @@ This directory holds declarative YAML defensive audit playbooks consumed by `opt
 - [`normal-audit.yaml`](normal-audit.yaml) (`OPT-NORM-001`, level `NORMAL`): Defines the four baseline local audit checks:
   - `AUDIT_PORTS` (`MEDIUM`, `REPORT_AND_LOG`) — checks a fixed local TCP port set on loopback.
   - `CHECK_SSL` (`HIGH`, `ALERT_ADMIN`) — inspects TLS 1.2/1.3 and weak cipher markers on loopback port 443.
-  - `SCAN_DEFAULT_CREDS` (`CRITICAL`, `FLAG_FOR_PATCH`) — currently returns `status: "not_executed"` (credential checks are not implemented in `v0.1.0`).
+  - `SCAN_DEFAULT_CREDS` (`CRITICAL`, `FLAG_FOR_PATCH`) — currently returns `status: "not_executed"` (credential checks are not implemented in `v0.2.0`).
   - `VERIFY_FIREWALL` (`HIGH`, `RECOMMEND_LOCKDOWN`) — runs read-only host firewall status inspection.
 
 > **Note:** `DEEP` and `EXTREME` interfaces in `optimus_prime_skillogy` are currently inert stubs (`status: "interface_only"`, `actions_available: False`).
@@ -37,7 +37,7 @@ keywords:                                  # non-empty list, max 64 entries
 
 ### Allowed `keywords[].code` Values
 
-| Code | CLI Behavior (`v0.1.0`) |
+| Code | CLI Behavior (`v0.2.0`) |
 | --- | --- |
 | `AUDIT_PORTS` | Read-only TCP connect check against the fixed local port set on loopback |
 | `CHECK_SSL` | Read-only TLS 1.2/1.3 check on loopback port 443 |

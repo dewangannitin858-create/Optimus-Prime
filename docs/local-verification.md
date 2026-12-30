@@ -1,9 +1,9 @@
 # Local Verification Runbook
 
-This runbook provides reproducible, evidence-based verification checks for **Optimus-Prime `v0.1.0`**. Every check is strictly local, read-only or temp-directory isolated, and requires zero external network calls or telemetry.
+This runbook provides reproducible, evidence-based verification checks for **Optimus-Prime `v0.2.0`**. Every check is strictly local, read-only or temp-directory isolated, and requires zero external network calls or telemetry.
 
 > [!NOTE]
-> These commands verify the `v0.1.0` hardened prototype as currently implemented. Do not run offensive tooling or target non-loopback hosts.
+> These commands verify the `v0.2.0` hardened prototype as currently implemented. Do not run offensive tooling or target non-loopback hosts.
 
 ## 1. Test & Static Hygiene Gate
 
@@ -164,10 +164,10 @@ tamper-evidence demo OK: True
 
 *(On POSIX shells, run the same Python body with `python - <<'EOF' ... EOF` or from a temporary `.py` file.)*
 
-## 4. Trust Boundary Reminder & `v0.1.0` Scope Limits
+## 4. Trust Boundary Reminder & `v0.2.0` Scope Limits
 
 - **Why on-host checkpoints fail against privileged rewrite:** A checkpoint (`record_count` + `head_sha256`) stored on the same host or writable filesystem as the audit log can be forged alongside the log by a root-level or privileged attacker. Trusted checkpoints must be persisted off-host in an independently controlled store to detect full local rewrites or tail truncation.
-- **Out of scope for `v0.1.0`:**
+- **Out of scope for `v0.2.0`:**
   - Live Linux Docker runtime execution (sandbox and lab Compose configs are statically audited only).
   - Dependency hash-locking and signed SBOM generation.
   - Container base image digest pinning (`packages/optimus-prime-sandbox/Dockerfile` currently uses `python:3.12.10-slim`).

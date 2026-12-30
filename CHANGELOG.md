@@ -8,9 +8,9 @@ All notable changes to **Optimus-Prime** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased — v0.2.0 prep]
+## [0.2.0] - 2026-12-30
 
-Prepares the Phase 2 hardening release (no git tag pushed). All checks remain loopback-only and read-only, `containment_node` / `auto_patcher_node` remain locked to `dry_run=True`, and `DEEP` / `EXTREME` remain inert stubs.
+Phase 2 hardening release (`v0.2.0`). All checks remain loopback-only and read-only, `containment_node` / `auto_patcher_node` remain locked to `dry_run=True`, and `DEEP` / `EXTREME` remain inert stubs.
 
 ### Added
 

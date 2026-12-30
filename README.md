@@ -17,23 +17,23 @@
 </p>
 
 > [!IMPORTANT]
-> **Status — `v0.1.0` (`v0.2.0` prep on `main`):** Optimus-Prime is currently a bounded, static/loopback-verified defensive prototype, not production-certified software. Diagnostics are **loopback-only** and **read-only**, containment and auto-patcher nodes are locked to **`dry_run=True`** (even when approved), and `DEEP` / `EXTREME` interfaces are intentionally **inert stubs**. No telemetry, tracking, or external LLM fallback is configured.
+> **Status — `v0.2.0` (Static/Loopback-Verified Defensive Prototype):** Optimus-Prime is currently a bounded, static/loopback-verified defensive prototype, not production-certified software. Diagnostics are **loopback-only** and **read-only**, containment and auto-patcher nodes are locked to **`dry_run=True`** (even when approved), and `DEEP` / `EXTREME` interfaces are intentionally **inert stubs**. No telemetry, tracking, or external LLM fallback is configured.
 
 ## Identity Pillars
 
-| Pillar | `v0.1.0` Built vs. Phase 2 Planned |
+| Pillar | `v0.2.0` Built vs. Next Planned |
 | --- | --- |
-| **Autonomous** | **Built (`v0.1.0`):** Playbook-driven read-only CLI audit checks, JSON-bounded `sentinel_agent_node` observation validation, and containment/patch-simulation nodes locked to `dry_run=True` with `side_effects_performed=False`. **Planned (Phase 2):** Supervised defensive workflows validated inside isolated Linux labs. |
-| **Resilient** | **Built (`v0.1.0`):** Bounded inputs and timeouts, fail-closed auth and rate limiting, canonical SHA-256 hash-chained audit logs with external checkpoint verification, and hardened non-root/read-only container configs. **Planned (Phase 2):** Live Linux Docker runtime verification and recovery testing. |
-| **Adaptive** | **Built (`v0.1.0`):** Modular 8-package workspace, strict playbook schema (`NORMAL` active; `DEEP`/`EXTREME` inert stubs), and local Ollama router interface with strict no-fallback behavior. **Planned (Phase 2):** Expanded defensive checks and vetted active-defense validation. |
-| **Transparent** | **Built (`v0.1.0`):** Structured JSON CLI output, verifiable audit chains, `ATK-001`–`ATK-100` adversarial test reports, least-privilege SHA-pinned CI, and documented limitations. **Planned (Phase 2):** Dependency hash-locking, signed SBOM, and digest-pinned container base images. |
-| **Local-First** | **Built (`v0.1.0`):** Loopback-only CLI and HTTP API, local Ollama (`http://127.0.0.1:11434`) only with proxies and redirects disabled, zero telemetry, and an internal-only lab Compose blueprint. **Planned (Phase 2):** Offline-staged container execution with independent off-host checkpointing. |
+| **Autonomous** | **Built (`v0.2.0`):** Playbook-driven read-only CLI audit checks, JSON-bounded `sentinel_agent_node` observation validation, and containment/patch-simulation nodes locked to `dry_run=True` with `side_effects_performed=False`. **Planned:** Supervised defensive workflows validated inside isolated Linux labs. |
+| **Resilient** | **Built (`v0.2.0`):** Bounded inputs and timeouts, fail-closed auth, rate limiting, connection cap (`503`), canonical SHA-256 hash-chained audit logs with external checkpoint verification, and hardened non-root/read-only container configs. **Planned:** Live Linux Docker runtime verification and recovery testing. |
+| **Adaptive** | **Built (`v0.2.0`):** Modular 8-package workspace, strict playbook schema (`NORMAL` active; `DEEP`/`EXTREME` inert stubs), explainable anomaly scoring (`--analyze-events`), static container/DB-init auditing (`--audit-containers`), and local Ollama router interface with strict no-fallback behavior. **Planned:** Expanded defensive checks and vetted active-defense validation. |
+| **Transparent** | **Built (`v0.2.0`):** Structured JSON CLI output, local `--sbom` manifest, verifiable audit chains, Round 1–5 hardening reports, least-privilege SHA-pinned CI, and documented limitations. **Planned:** Dependency hash-locking, signed external CycloneDX/SPDX SBOMs, and digest-pinned container base images. |
+| **Local-First** | **Built (`v0.2.0`):** Loopback-only CLI and HTTP API, local Ollama (`http://127.0.0.1:11434`) only with proxies and redirects disabled, zero telemetry, and an internal-only lab Compose blueprint. **Planned:** Offline-staged container execution with independent off-host checkpointing. |
 
 ## Workspace Architecture
 
 All packages, Python imports, console commands, and documentation use `optimus-prime` / `optimus_prime` identifiers.
 
-| Package | Python Module | Current Role (`v0.1.0`) |
+| Package | Python Module | Current Role (`v0.2.0`) |
 | --- | --- | --- |
 | `packages/optimus-prime-cli` | `optimus_prime_cli` | Loopback-only, read-only CLI (`optimus-prime`) for playbook audits (`AUDIT_PORTS`, `CHECK_SSL`, `VERIFY_FIREWALL`; `SCAN_DEFAULT_CREDS` returns `not_executed`), `--sbom`, `--analyze-events`, and `--audit-containers`. |
 | `packages/optimus-prime-skillogy` | `optimus_prime_skillogy` | Hardened YAML playbook loader (64 KiB cap, path/link/ADS/duplicate/merge-key checks, strict schema) and inert `DEEP` / `EXTREME` interface stubs. |
@@ -82,7 +82,7 @@ Current recorded baseline: **249 passed, 0 skipped, 0 failed** (including `ATK-0
 
 - [Security Policy (`SECURITY.md`)](SECURITY.md) — defensive scope, reporting instructions, and safe testing rules
 - [Local Verification Runbook](docs/local-verification.md) — exact verification gates, loopback CLI smoke checks, and audit-checkpoint tamper demo
-- [Changelog (`CHANGELOG.md`)](CHANGELOG.md) — `v0.1.0` summary, `v0.2.0` prep, and known limitations
+- [Changelog (`CHANGELOG.md`)](CHANGELOG.md) — `v0.2.0` and `v0.1.0` release notes and known limitations
 - [Round 1 Red-vs-Blue Report](docs/red-vs-blue-report.md) — initial adversarial findings and fixes
 - [Round 2 Red-vs-Blue Report](docs/red-vs-blue-round2-report.md) — `ATK-001`–`ATK-100` results and residual risks
 - [Round 3 Real-World AppSec Audit](docs/real-world-audit-round3.md) — Bandit, `pip-audit`, live TCP drill, and `R3-01` fix
