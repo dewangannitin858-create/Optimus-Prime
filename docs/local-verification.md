@@ -46,6 +46,7 @@ The `optimus-prime` CLI is **read-only** and restricted to `localhost` or loopba
 - `--ssl-host SSL_HOST` (optional loopback override for `CHECK_SSL`)
 - `--json` (emit JSON output)
 - `--sbom` (print deterministic local supply-chain JSON manifest and exit without running host checks)
+- `--analyze-events PATH` (read-only behavioral anomaly analysis of a bounded local JSONL event file)
 
 > [!IMPORTANT]
 > **Relative `--playbook` path resolution:** [`load_playbook()`](../packages/optimus-prime-skillogy/src/optimus_prime_skillogy/loader.py) resolves relative paths beneath `<cwd>/playbooks`. From the repository root, pass `--playbook normal-audit.yaml` — passing `--playbook playbooks/normal-audit.yaml` resolves to `playbooks/playbooks/normal-audit.yaml` and fails closed with exit code `2` (`optimus-prime: error: playbook path must resolve to a file under playbooks/`).
@@ -75,6 +76,16 @@ optimus-prime --sbom
 `--sbom` is read-only, writes zero files, performs no network or host-audit checks, and works identically with or without `--json`. It outputs deterministic JSON from [`optimus_prime_doctor.sbom`](../packages/optimus-prime-doctor/src/optimus_prime_doctor/sbom.py) containing `schema_version`, `python_version`, sorted installed `packages` (via `importlib.metadata`), and SHA-256 digests of security-critical repository files (`pyproject.toml`, `.github/workflows/ci.yml`, `playbooks/*.yaml`, `packages/optimus-prime-sandbox/Dockerfile`, `packages/optimus-prime-sandbox/docker-compose.yml`, `lab/docker-compose.lab.yml`). It confines all reads inside the repository root, rejects symlinks/junctions, and never inspects `.env`, `private/`, `secrets/`, or key/certificate files.
 
 > **Note:** `--sbom` is a local integrity manifest only. Signed external CycloneDX/SPDX SBOM generation and hash-locked dependency pins remain a follow-up hardening step.
+
+### Explainable Event Analysis (`--analyze-events`)
+
+```powershell
+optimus-prime --analyze-events path\to\events.jsonl
+```
+
+`--analyze-events` is strictly read-only, writes zero files, performs no network checks, and calls [`analyze_jsonl_events`](../packages/optimus-prime-doctor/src/optimus_prime_doctor/anomaly.py) to score structured JSONL events for length spikes, high-entropy obfuscated payloads, control/ANSI/BiDi characters, non-ASCII spikes, and burst rates. It rejects symlinks, junctions, non-regular files, hard-link aliases, and oversized files with a non-zero exit code.
+
+> **Limitation:** Heuristic anomaly detection is **not** a replacement for a full EDR/SIEM or live Linux kernel isolation.
 
 ## 3. Tamper-Evidence & External Checkpoint Proof
 
