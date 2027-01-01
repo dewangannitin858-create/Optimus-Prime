@@ -12,7 +12,7 @@
   <a href="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml"><img src="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v0.3.0-0969da" alt="Version v0.3.0" /></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12+" /></a>
-  <a href="docs/cyber-arena-round7.md"><img src="https://img.shields.io/badge/Tests-345%20passed-2ea44f" alt="Tests: 345 passed" /></a>
+  <a href="docs/cyber-arena-round7.md"><img src="https://img.shields.io/badge/Tests-419%20passed-2ea44f" alt="Tests: 419 passed" /></a>
   <a href="docs/real-world-audit-round3.md"><img src="https://img.shields.io/badge/Bandit-0%20Medium%2FHigh-2ea44f" alt="Bandit: 0 Medium/High" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-6e7781" alt="License: All Rights Reserved (Source-Available)" /></a>
 </p>
@@ -104,7 +104,7 @@ python -m bandit -r packages -ll -ii
 optimus-prime --audit-containers
 ```
 
-Verified baseline on `main` (`v0.3.0` + Round 8 RFC 9112 suite): **345 passed, 0 failed, 0 skipped** (`pytest -v`), **0 Medium/High** Bandit findings (`4` Low informational `B404`/`B603` findings reviewed in [Round 3 report](docs/real-world-audit-round3.md)).
+Verified baseline on `main` (`v0.3.0` + Round 8 RFC 9112 suite): **419 passed, 0 failed, 0 skipped** (`pytest -v`), **0 Medium/High** Bandit findings (`4` Low informational `B404`/`B603` findings reviewed in [Round 3 report](docs/real-world-audit-round3.md)).
 
 ## CLI Reference
 
@@ -158,7 +158,7 @@ optimus-prime --audit-containers
 | `playbooks/` | YAML | Bundled [`normal-audit.yaml`](playbooks/normal-audit.yaml) (`OPT-NORM-001`) and schema/safety docs ([`playbooks/README.md`](playbooks/README.md)). |
 | `lab/` | YAML | Internal-only air-gapped Compose blueprint ([`lab/docker-compose.lab.yml`](lab/docker-compose.lab.yml); no published ports, host mounts, or Docker socket). |
 | `docs/` | Markdown | Verification runbook, air-gapped lab guide, and Round 1–7 hardening/audit reports. |
-| `tests/` | Python | `345` pytest checks including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, `R7-001`–`R7-013`, 69 Round 8 RFC 9112 boundary tests, supply-chain, anomaly, container-audit, site/challenge smoke tests, and AST-aware hygiene tests. |
+| `tests/` | Python | `419` pytest checks including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, `R7-001`–`R7-013`, 69 Round 8 RFC 9112 boundary tests, the deep defensive audit suite, supply-chain, anomaly, container-audit, site/challenge smoke tests, and AST-aware hygiene tests. |
 
 > Compiled languages (Rust/Go/C) are intentionally deferred until CI cross-compilation toolchains are configured, avoiding broken or uncompiled stubs.
 

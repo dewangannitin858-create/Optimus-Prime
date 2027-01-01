@@ -36,20 +36,6 @@
     });
   }
 
-  // Scroll progress bar
-  var progressBar = document.getElementById("scroll-progress");
-  function updateProgress() {
-    if (!progressBar) {
-      return;
-    }
-    var doc = document.documentElement;
-    var scrollable = doc.scrollHeight - doc.clientHeight;
-    var ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-    progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
-  }
-  window.addEventListener("scroll", updateProgress, { passive: true });
-  updateProgress();
-
   // Scroll reveal animations respecting prefers-reduced-motion
   var revealNodes = document.querySelectorAll(".reveal");
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -76,6 +62,13 @@
 
   // Benchmark Matrix (exact counts collected from tests/)
   var BENCHMARKS = [
+    {
+      cat: "policy",
+      title: "Deep Defensive & AI-Safety Audit",
+      scope: "Host/JSON/route boundaries, Ollama and graph safety, redaction, TOML/link/path checks, container/report/anomaly and site consistency",
+      source: "tests/test_deep_defensive_audit.py",
+      cases: 74
+    },
     {
       cat: "http",
       title: "HTTP/1.1 Framing & Methods (Round 8)",
