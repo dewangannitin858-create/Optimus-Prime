@@ -23,6 +23,7 @@ body:
         - "Track C — Policy-as-Code TOML Tampering"
         - "Track D — Container / Podman / DB Auditor Evasion"
         - "Track E — Redaction & Report Escaping"
+        - "Track F — HUD / Telemetry Privacy & Allowlist"
     validations:
       required: true
 

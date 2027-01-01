@@ -8,6 +8,15 @@ All notable changes to **Optimus-Prime** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added a curved, bottom-right OLED-style telemetry HUD to `site/` with minimize/expand state, mobile layout, live polling, and local/offline fallback.
+- Added optional same-origin `site/api/telemetry.js` Vercel telemetry backed by Upstash Redis; it stores only three integer counters and the five newest UTC-minute sanitized rule events.
+- Added strict event and endpoint allowlists, same-origin CSP `connect-src 'self'`, JSON size limits, method/content-type validation, and basic in-memory burst limiting.
+- Expanded static privacy/security tests and documentation to distinguish the zero-telemetry loopback Python core from the hosted showcase's optional anonymous aggregate counters.
+
 ## [0.3.0] - 2027-01-01
 
 Release bundling Round 7 polyglot hardening, cross-platform loopback lifecycle scripts, offline static reporting, CI shell-script checks, and evaluator documentation. All checks remain loopback-only and read-only, `containment_node` / `auto_patcher_node` remain locked to `dry_run=True`, and `DEEP` / `EXTREME` remain inert stubs.

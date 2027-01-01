@@ -67,7 +67,7 @@
       title: "Deep Defensive & AI-Safety Audit",
       scope: "Host/JSON/route boundaries, Ollama and graph safety, redaction, TOML/link/path checks, container/report/anomaly and site consistency",
       source: "tests/test_deep_defensive_audit.py",
-      cases: 74
+      cases: 75
     },
     {
       cat: "http",
@@ -205,9 +205,9 @@
     {
       cat: "policy",
       title: "Showcase Site & Open Challenge Smoke Checks",
-      scope: "CSP meta check, zero DOM/network sinks, offline logo presence, challenge doc & YAML form validation",
+      scope: "CSP/meta and same-origin telemetry checks, HUD privacy/allowlist checks, Vercel headers, offline logo presence, challenge doc & YAML form validation",
       source: "tests/test_site_and_challenge.py",
-      cases: 6
+      cases: 9
     }
   ];
 
@@ -805,9 +805,41 @@
   var arenaFindings = document.getElementById("arena-findings");
   var arenaPreview = document.getElementById("arena-preview");
 
+  function dispatchArenaEvent(result) {
+    var ruleId = "HTTP_200_BASELINE";
+    var verdict = "ALLOWED";
+    if (activeArena === "http") {
+      var httpFindingRules = Array.isArray(result.findings)
+        ? result.findings.map(function (item) { return item.rule; }).join("|")
+        : "";
+      ruleId = result.verdict === "ALLOWED"
+        ? "HTTP_200_BASELINE"
+        : httpFindingRules.indexOf("HTTP-HOST-001") >= 0
+          ? "R7-005_DUP_HOST"
+          : "CL_TE_SMUGGLING";
+      verdict = result.verdict === "ALLOWED" ? "ALLOWED" : "BLOCKED";
+    } else if (activeArena === "redaction") {
+      ruleId = result.verdict === "REDACTED" ? "REDACTION_FLAGGED" : "REDACTION_PASS";
+      verdict = result.verdict === "REDACTED" ? "FLAGGED" : "ALLOWED";
+    } else if (activeArena === "policy") {
+      ruleId = result.verdict === "ALLOWED" ? "TOML_ALLOWED" : "TOML_INVALID_BOUND";
+      verdict = result.verdict === "ALLOWED" ? "ALLOWED" : "BLOCKED";
+    } else if (activeArena === "container") {
+      var hasFindings = Array.isArray(result.findings) && result.findings.length > 0;
+      ruleId = hasFindings ? "CONTAINER_AUDIT_FLAG" : "CONTAINER_AUDIT_PASS";
+      verdict = hasFindings ? "FLAGGED" : "ALLOWED";
+    }
+    window.dispatchEvent(new CustomEvent("optimus:arena-event", {
+      detail: { tab: activeArena, rule: ruleId, verdict: verdict }
+    }));
+  }
+
   function renderArenaResult(result) {
     if (!arenaVerdict || !arenaSummary || !arenaFindings || !arenaPreview) {
       return;
+    }
+    if (result && result.verdict !== "READY") {
+      dispatchArenaEvent(result);
     }
     arenaVerdict.textContent = result.verdict;
     arenaVerdict.className = "status-pill status-" + result.tone;

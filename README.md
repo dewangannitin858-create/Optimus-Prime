@@ -12,7 +12,7 @@
   <a href="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml"><img src="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v0.3.0-0969da" alt="Version v0.3.0" /></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12+" /></a>
-  <a href="docs/cyber-arena-round7.md"><img src="https://img.shields.io/badge/Tests-419%20passed-2ea44f" alt="Tests: 419 passed" /></a>
+  <a href="docs/cyber-arena-round7.md"><img src="https://img.shields.io/badge/Tests-423%20passed-2ea44f" alt="Tests: 423 passed" /></a>
   <a href="docs/real-world-audit-round3.md"><img src="https://img.shields.io/badge/Bandit-0%20Medium%2FHigh-2ea44f" alt="Bandit: 0 Medium/High" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-6e7781" alt="License: All Rights Reserved (Source-Available)" /></a>
 </p>
@@ -31,7 +31,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Status — `v0.3.0` (Static & Loopback-Verified Defensive Prototype):** Optimus-Prime is not production-certified software. Diagnostics are **loopback-only** and **read-only**, containment and auto-patcher nodes are locked to **`dry_run=True`** (even when approved), and `DEEP` / `EXTREME` interfaces are intentionally **inert stubs**. No telemetry, tracking, or external LLM fallback is configured.
+> **Status — `v0.3.0` (Static & Loopback-Verified Defensive Prototype):** Optimus-Prime is not production-certified software. The Python CLI, HTTP API, and local Ollama routing are **loopback-only**, **read-only**, and **zero-telemetry**; containment and auto-patcher nodes are locked to **`dry_run=True`**, and `DEEP` / `EXTREME` interfaces are intentionally **inert stubs**. The hosted showcase is separate: it may send optional anonymous aggregate counters through `/api/telemetry`, while storing no IPs, cookies, raw Arena inputs, identities, or credentials.
 
 ## Overview
 
@@ -44,7 +44,7 @@ Optimus-Prime focuses on **local-first, stdlib-first defensive engineering**:
 
 ## Showcase & Testing Arena
 
-The standalone offline website in [`site/`](site/index.html) showcases the hardening timeline (Rounds 1–8), exact verification matrix, Open Challenge hub, universal install tabs, and a **client-side Testing Arena** (strict CSP, zero build step, zero external assets, zero network calls).
+The standalone hosted/offline showcase in [`site/`](site/index.html) showcases the hardening timeline (Rounds 1–8), exact verification matrix, Open Challenge hub, universal install tabs, and a **client-side Testing Arena** (strict CSP, zero build step, no external CDNs). The optional live HUD sends only allowlisted rule tags and verdicts to same-origin `/api/telemetry`; it stores no raw Arena input, IP, cookie, or token. Without Vercel/Upstash configuration or when opened locally, it falls back to a local-browser counter.
 
 - **Launch locally right away:** Open [`site/index.html`](site/index.html) directly in your browser, or serve only on loopback with `python -m http.server 8080 --bind 127.0.0.1 --directory site`.
 - **Deploy as a static site (no build command):**
@@ -104,7 +104,7 @@ python -m bandit -r packages -ll -ii
 optimus-prime --audit-containers
 ```
 
-Verified baseline on `main` (`v0.3.0` + Round 8 RFC 9112 suite): **419 passed, 0 failed, 0 skipped** (`pytest -v`), **0 Medium/High** Bandit findings (`4` Low informational `B404`/`B603` findings reviewed in [Round 3 report](docs/real-world-audit-round3.md)).
+Verified baseline on `main` (`v0.3.0` + telemetry/HUD suite): **423 passed, 0 failed, 0 skipped** (`pytest -v`), **0 Medium/High** Bandit findings (`4` Low informational `B404`/`B603` findings reviewed in [Round 3 report](docs/real-world-audit-round3.md)).
 
 ## CLI Reference
 
@@ -149,7 +149,7 @@ optimus-prime --audit-containers
 
 | Folder / File | Language | Contents |
 | --- | --- | --- |
-| `site/` | HTML / CSS / JS | Offline strict-CSP showcase website, browser Testing Arena simulator, Open Challenge hub, and install tabs (no build step, no external assets). |
+| `site/` | HTML / CSS / JS | Offline-first strict-CSP showcase, browser Testing Arena, curved OLED HUD, and optional same-origin `/api/telemetry` counters backed by Upstash when deployed (no build step, no external CDNs). |
 | `OPEN-CHALLENGE.md` | Markdown | Authorized local-only Open Challenge rules, Tracks A–E, triage criteria, and Hall of Fame. |
 | `policies/` | TOML | Fail-closed hardening limits ([`security-limits.toml`](policies/security-limits.toml)) validated by `optimus_prime_doctor.policy`. |
 | `scripts/` | PowerShell / Bash | Cross-platform start/verify/stop lifecycle scripts (`deploy.*`, `verify.*`, `stop.*`). |
@@ -158,7 +158,7 @@ optimus-prime --audit-containers
 | `playbooks/` | YAML | Bundled [`normal-audit.yaml`](playbooks/normal-audit.yaml) (`OPT-NORM-001`) and schema/safety docs ([`playbooks/README.md`](playbooks/README.md)). |
 | `lab/` | YAML | Internal-only air-gapped Compose blueprint ([`lab/docker-compose.lab.yml`](lab/docker-compose.lab.yml); no published ports, host mounts, or Docker socket). |
 | `docs/` | Markdown | Verification runbook, air-gapped lab guide, and Round 1–7 hardening/audit reports. |
-| `tests/` | Python | `419` pytest checks including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, `R7-001`–`R7-013`, 69 Round 8 RFC 9112 boundary tests, the deep defensive audit suite, supply-chain, anomaly, container-audit, site/challenge smoke tests, and AST-aware hygiene tests. |
+| `tests/` | Python | `423` pytest checks including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, `R7-001`–`R7-013`, 69 Round 8 RFC 9112 boundary tests, the deep defensive audit suite, supply-chain, anomaly, container-audit, HUD/telemetry privacy tests, site/challenge smoke tests, and AST-aware hygiene tests. |
 
 > Compiled languages (Rust/Go/C) are intentionally deferred until CI cross-compilation toolchains are configured, avoiding broken or uncompiled stubs.
 
@@ -189,6 +189,7 @@ optimus-prime --audit-containers
 - **Remediation & advanced levels intentionally locked:** `containment_node` and `auto_patcher_node` remain locked to `dry_run=True`, `DEEP`/`EXTREME` remain inert stubs, and `SCAN_DEFAULT_CREDS` returns `not_executed`.
 - **Heuristic anomaly detection:** `--analyze-events` is a lightweight local triage helper, not a replacement for a full EDR/SIEM, OS-level firewall, or continuous endpoint daemon.
 - **Independent penetration testing:** Third-party penetration testing remains required before production or high-assurance claims.
+- **Hosted counter limitations:** The showcase counter starts at `0`, is truthfully empty until configured and used, requires Vercel plus `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, and is protected only by a basic in-memory per-instance limit of 60 POSTs per 10-second window rather than durable distributed anti-abuse controls.
 
 ## Governance & Maintainer
 

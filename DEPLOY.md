@@ -53,6 +53,20 @@ python -m pip install --no-deps --no-build-isolation -e .
 
 All numeric/boolean hardening limits (`max_body_bytes`, `max_concurrent_requests`, `handler_timeout_seconds`, `request_queue_size`, `loopback_only = true`, rate-limit defaults, anomaly thresholds, and scan ceilings) are validated fail-closed by [`load_security_policy()`](packages/optimus-prime-doctor/src/optimus_prime_doctor/policy.py). Tampered values exceeding hard ceilings, unknown keys, symlinks, or `loopback_only = false` are rejected before startup.
 
+### Hosted Showcase Live Telemetry (Optional — Vercel + Upstash Redis)
+
+The static showcase can optionally use same-origin anonymous aggregate counters:
+
+- Vercel **Root Directory:** `site`
+- Vercel **Framework Preset:** `Other`
+- Vercel **Build Command:** empty
+- Environment variable: `UPSTASH_REDIS_REST_URL`
+- Environment variable: `UPSTASH_REDIS_REST_TOKEN`
+
+Do not commit either value or add a `.env` file. Without the variables, `GET /api/telemetry` returns `503` and the HUD silently switches to local telemetry. Local `file://`, `localhost`, and `127.0.0.1` use local browser counters only. The endpoint stores only three integer counters and the last five UTC-minute sanitized rule events.
+
+The basic burst guard is in-memory per Vercel serverless instance: it permits 60 POST requests per rolling 10-second instance window, then returns `429` for 10 seconds. It does not persist an IP or User-Agent, and the limit is not a distributed guarantee across every instance.
+
 ## 3. Deploy / Start
 
 - **Windows (PowerShell):**

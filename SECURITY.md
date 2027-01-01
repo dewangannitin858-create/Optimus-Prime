@@ -16,7 +16,7 @@ Current design boundaries on `main`:
 - **Read-only by default:** Host, port, firewall, and hash checks perform read-only inspection.
 - **Dry-run remediation:** Containment and auto-patcher graph nodes remain strictly `dry_run=True`, even with an approval flag.
 - **Inert advanced interfaces:** `Deep` and `Extreme` level interfaces are currently inert stubs.
-- **Zero telemetry:** Local model routing disables proxies and has no external telemetry or phone-home fallback.
+- **Zero telemetry:** Python local model routing disables proxies and has no external telemetry or phone-home fallback.
 - **Audit integrity:** Hash-chained audit logs detect in-place edits or deletions when verified against an independently stored external checkpoint (head SHA-256 and record count).
 
 ## Supported Versions
@@ -37,6 +37,12 @@ Instead:
 3. Wait for maintainer review and remediation before public disclosure.
 
 If Private Vulnerability Reporting is not enabled, open a brief public issue requesting a private reporting channel **without** posting technical exploit details.
+
+## Hosted Showcase Telemetry Scope
+
+The optional hosted HUD and [`site/api/telemetry.js`](site/api/telemetry.js) collect only three aggregate integers (visitors, probes, blocked) and the last five sanitized rule-tag objects containing an allowlisted rule ID, allowlisted verdict, and UTC hour/minute. They never collect IP addresses, cookies, referrers, User-Agent values, raw Arena inputs, HTTP bodies, secrets, tokens, URLs, or user identities.
+
+Report telemetry abuse, allowlist bypasses, or privacy regressions privately through the same private-reporting process above. Do not flood the Vercel endpoint or include real credentials in a public reproduction.
 
 ## Safe Testing Rules
 

@@ -4,7 +4,7 @@
 
 # Contributing to Optimus-Prime
 
-Thank you for your interest in **Optimus-Prime** (`v0.2.0`). To keep security boundaries tight and reviews fast, please follow the guidelines below.
+Thank you for your interest in **Optimus-Prime** (`v0.3.0`). To keep security boundaries tight and reviews fast, please follow the guidelines below.
 
 ## Assignment & E-Certificate Policy
 
@@ -61,8 +61,16 @@ Expectations:
 - Report security vulnerabilities **exclusively** via [`SECURITY.md`](SECURITY.md) — never in public issues or PRs.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all discussions and reviews.
 
-## Contributors
+## Showcase Site & Telemetry Rules
 
-- **Maintainer:** Nitin Kumar Dewangan ([@dewangannitin858-create](https://github.com/dewangannitin858-create))
+- Keep the Python toolkit in `packages/` loopback-only and zero-telemetry; do not add external calls or tracking to it.
+- `site/api/telemetry.js` may store only integer visit/probe/blocked counters and the last five UTC-minute sanitized rule events.
+- Never place raw Arena payloads, IP addresses, cookies, secrets, tokens, URLs, user identities, or free-form text in the HUD or telemetry endpoint.
+- Emit and accept only allowlisted rule IDs with `BLOCKED`, `FLAGGED`, or `ALLOWED` verdicts; update the HUD allowlist, endpoint allowlist, and static tests together.
+- Keep `site/` on strict same-origin resources: no CDNs, trackers, inline scripts/styles, unsafe DOM sinks, or external WebSocket/network protocols.
+- Run the full pre-PR checks above, including site static checks, before submitting a showcase or telemetry change.
 
-Approved Pull Requests and constructive bug reports/feature proposals via [GitHub Issues](https://github.com/dewangannitin858-create/Optimus-Prime/issues) are welcome.
+## Maintainer & Contributors
+
+- **Verified maintainer:** Nitin Kumar Dewangan ([@dewangannitin858-create](https://github.com/dewangannitin858-create)).
+- Accepted Open Challenge findings and merged, verified Pull Request contributors will be acknowledged here as they are accepted. No contributor names are fabricated or assigned by this guide.

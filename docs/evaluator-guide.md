@@ -43,14 +43,16 @@ Remove-Item Env:OPTIMUS_PRIME_API_TOKEN -ErrorAction SilentlyContinue
 | **Supply Chain & Policy** | Critical-file drift, symlink/junction/hard-link escapes, `.env`/`private/` exclusion, tampered TOML limits (`loopback_only = false`, oversized bounds, unknown keys) | [Round 7](cyber-arena-round7.md), [Verification Runbook](local-verification.md) |
 | **Static Container / DB-Init** | `USER root`, `:latest`/unpinned digests (`DOCKER-003`), `curl \| sh`, `privileged`, host namespaces, `docker.sock`/`podman.sock`, `0.0.0.0` binds, Postgres `trust`/`md5`, `chmod 777`, hardcoded credentials | [`CHANGELOG.md`](../CHANGELOG.md), `optimus-prime --audit-containers` |
 | **Static Report & CI** | XSS/CRLF/ANSI/BiDi injection in HTML exports, `innerHTML` sinks, permissive CSP, unpinned CI actions, CRLF/syntax issues in `scripts/*.sh` | [Round 7](cyber-arena-round7.md), [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) |
+| **Hosted Showcase HUD** | Raw Arena payloads/IPs/cookies, external trackers/CDNs, unsafe DOM sinks, CSP regressions, telemetry allowlist bypasses | Optional same-origin `/api/telemetry`, strict rule allowlist, 256-byte JSON cap, 503/LOCAL fallback |
 
 ## 4. Honesty Matrix
 
 | Built & Verified Today (`v0.3.0`) | Next Roadmap (Not Claimed Yet) |
 | --- | --- |
-| `270` passing pytest checks (`0` failed, `0` skipped) including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, `R7-001`–`R7-013` | Live Linux Docker runtime execution inside an isolated disposable VM |
+| `423` passing pytest checks (`0` failed, `0` skipped) including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, `R7-001`–`R7-013`, HUD/telemetry privacy tests, and site/challenge smoke checks | Live Linux Docker runtime execution inside an isolated disposable VM |
 | Bandit `0` Medium / `0` High (`4` Low informational `B404`/`B603` reviewed) | Digest-pinned container base image (closing `DOCKER-003` on `python:3.12.10-slim`) |
 | Loopback-only, read-only CLI (`--playbook`, `--sbom`, `--analyze-events`, `--audit-containers`, `--export-report`) | Hash-locked dependency lockfile + signed external CycloneDX/SPDX SBOM |
 | Hardened loopback API (`401`/`405`/`429`/`503`), TOML policy-as-code, Windows/POSIX lifecycle scripts | Multi-host / MSME deployment profile with TLS termination & centralized off-host checkpoints |
 | Hash-chained audit log + external checkpoint verification & strict-CSP offline HTML report | Persistent endpoint daemon, full EDR/SIEM integration, and independent third-party penetration testing |
 | Containment/auto-patcher locked to `dry_run=True`; `DEEP`/`EXTREME` inert stubs; `SCAN_DEFAULT_CREDS` = `not_executed` | Supervised active-response validation only after isolated lab & third-party review |
+| Python toolkit loopback-only/zero-telemetry; hosted HUD optionally reports only three aggregate counters plus last five allowlisted rule-tag events; no raw inputs/IPs/cookies | Optional Upstash deployment, durable abuse controls, independent privacy review |

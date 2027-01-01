@@ -258,6 +258,22 @@ def test_deep_container_safe_comments_and_expansion_controls(tmp_path: Path, tex
     assert not {"COMPOSE-001", "DOCKER-002", "DOCKER-004", "DB-003"} & ids
 
 
+def test_hosted_showcase_docs_distinguish_optional_anonymous_counters() -> None:
+    root = Path(__file__).resolve().parents[1]
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    index = (root / "site" / "index.html").read_text(encoding="utf-8")
+    evaluator = (root / "docs" / "evaluator-guide.md").read_text(encoding="utf-8")
+
+    for text in (readme, index, evaluator):
+        assert "zero network requests" not in text.lower()
+        assert "zero telemetry" not in text.lower() or "python core" in text.lower()
+
+    assert "UPSTASH_REDIS_REST_URL" in (root / "DEPLOY.md").read_text(encoding="utf-8")
+    assert "UPSTASH_REDIS_REST_TOKEN" in (root / "DEPLOY.md").read_text(encoding="utf-8")
+    assert "loopback-only" in readme.lower()
+    assert "anonymous aggregate" in readme.lower()
+
+
 def test_deep_report_assets_do_not_trust_scanned_repo(tmp_path: Path) -> None:
     assets = tmp_path / "assets"
     assets.mkdir()

@@ -9,6 +9,8 @@ An authorized, local-only defensive verification challenge inviting developers, 
 > [!IMPORTANT]
 > **Why there is no public live target:** Optimus-Prime intentionally refuses to bind outside loopback (`127.0.0.1` / `::1`). Exposing a loopback-only defensive prototype directly to the public internet would violate its own architecture and create unnecessary risk. All testing runs locally against your own copy of the repository.
 
+The curved HUD on the hosted showcase mirrors only anonymized browser-simulator events. It is not a live target, public honeypot, or public copy of the Python server. Submissions for Track F must use strictly synthetic inputs and must not flood or load-test the Vercel endpoint.
+
 ## 1. Authorized Rules of Engagement
 
 - **Local-only scope:** Test strictly against your own local `127.0.0.1` server, temporary directories (`tempfile.TemporaryDirectory()`), and synthetic fixtures.
@@ -41,7 +43,7 @@ pytest -v
 ./scripts/stop.sh
 ```
 
-See [`DEPLOY.md`](DEPLOY.md) for custom port/policy options and full Starting Point → Ending Point verification steps. You can also explore the offline browser rule simulator at [`site/index.html`](site/index.html) (client-side only; zero network requests).
+See [`DEPLOY.md`](DEPLOY.md) for custom port/policy options and full Starting Point → Ending Point verification steps. The browser simulator at [`site/index.html`](site/index.html) runs locally; on a hosted deployment its curved HUD may send only anonymous allowlisted aggregate rule events to `/api/telemetry`.
 
 ## 3. Challenge Tracks
 
@@ -52,6 +54,7 @@ See [`DEPLOY.md`](DEPLOY.md) for custom port/policy options and full Starting Po
 | **Track C** — Policy-as-Code TOML Tampering | `policies/security-limits.toml`, `policy.py` | Attempt to weaken hard ceilings, bypass `loopback_only = true`, trigger bool-as-int coercions, invert `request_queue_size >= max_concurrent_requests`, or bypass file bounds. |
 | **Track D** — Container / Podman / DB Auditor Evasion | `packages/optimus-prime-doctor/src/optimus_prime_doctor/container_audit.py` | Craft synthetic Dockerfiles, Compose/Podman YAML, gateway TOML, SQL, or `pg_hba.conf` fixtures that evade detection or leak raw secrets in redacted snippets. |
 | **Track E** — Redaction & Report Escaping | `responder.py`, `report_export.py`, `assets/report-*`, `site/` | Find unredacted synthetic credentials/paths, ReDoS stalls on long inputs, HTML/Unicode/ANSI/BiDi escaping issues, or CSP/DOM-sink weaknesses. |
+| **Track F** — HUD / Telemetry Privacy & Allowlist | `site/hud.js`, `site/api/telemetry.js`, `site/vercel.json` | Try synthetic-only allowlist bypasses, extra fields, raw-payload leakage, unsafe DOM sinks, or CSP regressions. Do not DDoS/flood the Vercel endpoint. |
 
 ## 4. Severity & Triage Criteria
 
