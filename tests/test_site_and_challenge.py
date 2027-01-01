@@ -138,7 +138,115 @@ def test_hud_sanitizes_allowlisted_events_and_polls_same_origin() -> None:
     assert "REDACTION_PASS" in app_js
     assert "TOML_INVALID_BOUND" in app_js
     assert "CONTAINER_AUDIT_FLAG" in app_js
+    assert "HTTP_ROUTE_BLOCKED" in hud_js
+    assert "HTTP_ROUTE_BLOCKED" in (SITE_DIR / "api" / "telemetry.js").read_text(encoding="utf-8")
+    assert "HTTP_AUTH_BLOCKED" in hud_js
+    assert "HTTP_AUTH_BLOCKED" in (SITE_DIR / "api" / "telemetry.js").read_text(encoding="utf-8")
+    assert "HTTP_HEADER_BLOCKED" in hud_js
+    assert "HTTP_HEADER_BLOCKED" in (SITE_DIR / "api" / "telemetry.js").read_text(encoding="utf-8")
+    assert "CONTAINER_AUDIT_CLEAN" in hud_js
+    assert "CONTAINER_AUDIT_CLEAN" in (SITE_DIR / "api" / "telemetry.js").read_text(encoding="utf-8")
     assert "HTTP_200_BASELINE" in app_js
+
+
+def test_arena_telemetry_mapping_and_explicit_evaluate_gate() -> None:
+    app_js = (SITE_DIR / "app.js").read_text(encoding="utf-8")
+    dispatch_start = app_js.index("function dispatchArenaEvent(result)")
+    dispatch_end = app_js.index("function renderArenaResult(result, emitTelemetry)", dispatch_start)
+    dispatch = app_js[dispatch_start:dispatch_end]
+    render_start = dispatch_end
+    render_end = app_js.index("function loadArenaModule(key)", render_start)
+    render = app_js[render_start:render_end]
+
+    assert 'httpFindingRules.indexOf("HTTP-TE-001") >= 0' in dispatch
+    assert 'httpFindingRules.indexOf("HTTP-ROUTE-404") >= 0' in dispatch
+    assert 'httpFindingRules.indexOf("HTTP-AUTH-401") >= 0' in dispatch
+    assert 'httpFindingRules.indexOf("HTTP-CL-400") >= 0' in dispatch
+    assert 'httpFindingRules.indexOf("HTTP-CRLF-002") >= 0' in dispatch
+    assert 'httpFindingRules.indexOf("HTTP-HOST-002") >= 0' in dispatch
+    assert 'ruleId = "HTTP_ROUTE_BLOCKED"' in dispatch
+    assert 'ruleId = "CL_TE_SMUGGLING"' in dispatch
+    assert 'ruleId = "HTTP_AUTH_BLOCKED"' in dispatch
+    assert 'ruleId = "HTTP_HEADER_BLOCKED"' in dispatch
+    assert 'ruleId = hasFindings ? "CONTAINER_AUDIT_FLAG" : "CONTAINER_AUDIT_CLEAN"' in dispatch
+    assert 'result.verdict !== "CLEAN"' in dispatch
+    assert "if (emitTelemetry && result && result.verdict !== \"READY\")" in render
+
+    assert "function evaluateHttp(raw, emitTelemetry)" in app_js
+    assert "function evaluateRedaction(raw, emitTelemetry)" in app_js
+    assert "function evaluatePolicy(raw, emitTelemetry)" in app_js
+    assert "function evaluateContainer(raw, emitTelemetry)" in app_js
+    assert "renderArenaResult(mod.evaluate(preset.text, false), false)" in app_js
+    assert "renderArenaResult(mod.evaluate(arenaInput.value, false), false)" in app_js
+    assert "renderArenaResult(ARENA_MODULES[activeArena].evaluate(arenaInput.value, true), true)" in app_js
+    assert "renderArenaResult(ARENA_MODULES[activeArena].evaluate(\"\", false), false)" in app_js
+
+
+def test_browser_policy_rejects_duplicate_toml_keys() -> None:
+    app_js = (SITE_DIR / "app.js").read_text(encoding="utf-8")
+    policy_start = app_js.index("function evaluatePolicy(raw, emitTelemetry)")
+    policy_end = app_js.index("function isPlaceholderVal(rawVal)", policy_start)
+    policy = app_js[policy_start:policy_end]
+    assert "var seenKeysBySection = Object.create(null);" in policy
+    assert "Object.prototype.hasOwnProperty.call(seenKeysBySection[section], key)" in policy
+    assert 'rule: "POLICY-DUPLICATE", status: "BLOCKED"' in policy
+    assert 'seenKeysBySection[section][key] = true;' in policy
+    assert "continue;" in policy
+
+
+def test_redaction_newline_display_and_http_content_type_parity() -> None:
+    app_js = (SITE_DIR / "app.js").read_text(encoding="utf-8")
+    redaction_start = app_js.index("function evaluateRedaction(raw, emitTelemetry)")
+    redaction_end = app_js.index("var POLICY_SCHEMA", redaction_start)
+    redaction = app_js[redaction_start:redaction_end]
+    assert 'var text = decoded.replace(/\\r\\n?|\\n/g, " ");' in redaction
+    assert r"raw.replace(/\\u([0-9a-f]{4})|\\x([0-9a-f]{2})/gi" in redaction
+    assert "String.fromCharCode(parseInt(unicode || hex, 16))" in redaction
+    assert "var hasControl = /[\\x00-\\x1f\\x7f" in redaction
+    assert r"out.replace(/[^A-Za-z0-9 _.<>:=\/?&-]/g," in redaction
+    assert "var stripped = out.replace(/[\\x00-\\x1f\\x7f" in redaction
+
+    python_api = (
+        ROOT / "packages" / "optimus-prime-server" / "src"
+        / "optimus_prime_server" / "api.py"
+    ).read_text(encoding="utf-8")
+    assert 'content_type_values[0].split(";", 1)[0].strip().casefold()' in python_api
+    assert 'ctypes[0].split(";", 1)[0].trim().toLowerCase()' in app_js
+    sample = "application/json; charset=utf-8"
+    assert sample.split(";", 1)[0].strip().casefold() == "application/json"
+
+
+def test_http_header_redaction_and_host_trailing_whitespace_parity() -> None:
+    from http.client import parse_headers
+    from io import BytesIO
+
+    from optimus_prime_server.api import _valid_host_header
+
+    app_js = (SITE_DIR / "app.js").read_text(encoding="utf-8")
+    python_api = (
+        ROOT / "packages" / "optimus-prime-server" / "src"
+        / "optimus_prime_server" / "api.py"
+    ).read_text(encoding="utf-8")
+
+    assert 'var val = clean.slice(colon + 1).replace(/^[ \\t]*/, "");' in app_js
+    assert "value != value.strip()" in python_api
+    parsed_host = parse_headers(BytesIO(b"Host: 127.0.0.1 \r\n\r\n")).get_all("Host")[0]
+    assert parsed_host == "127.0.0.1 "
+    assert not _valid_host_header(parsed_host)
+    assert 'detail: "Bare CR or LF detected in a header line."' in app_js
+    assert 'detail: "Invalid Host header syntax."' in app_js
+    crlf_finding = re.search(
+        r'findings\.push\(\{ rule: "HTTP-CRLF-002".*?\}\);',
+        app_js,
+    )
+    host_finding = re.search(
+        r'findings\.push\(\{ rule: "HTTP-HOST-002".*?\}\);',
+        app_js,
+    )
+    assert crlf_finding and "line.replace" not in crlf_finding.group(0)
+    assert host_finding and "hosts[0]" not in host_finding.group(0)
+    assert '{"error": "invalid_host_header"}' in python_api
+    assert "self.send_error(400)" in python_api
 
 
 def test_telemetry_endpoint_is_privacy_and_validation_safe() -> None:

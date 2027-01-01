@@ -81,7 +81,7 @@
       title: "Auth, Multiplicity & Query Boundaries (Round 8)",
       scope: "Bearer edge cases, duplicate Authorization headers, exact /v1/status route without query bypass",
       source: "tests/test_defensive_validation.py",
-      cases: 9
+      cases: 13
     },
     {
       cat: "http",
@@ -207,7 +207,7 @@
       title: "Showcase Site & Open Challenge Smoke Checks",
       scope: "CSP/meta and same-origin telemetry checks, HUD privacy/allowlist checks, Vercel headers, offline logo presence, challenge doc & YAML form validation",
       source: "tests/test_site_and_challenge.py",
-      cases: 9
+      cases: 13
     }
   ];
 
@@ -310,7 +310,7 @@
     return raw.replace(/\\r\\n/g, "\r\n").replace(/\\r/g, "\r").replace(/\\n/g, "\n");
   }
 
-  function evaluateHttp(raw) {
+  function evaluateHttp(raw, emitTelemetry) {
     var text = decodeEscapes(raw);
     if (!text.trim()) {
       return { verdict: "READY", tone: "idle", summary: "Paste a raw HTTP/1.1 request to inspect.", findings: [], preview: "" };
@@ -359,7 +359,7 @@
         continue;
       }
       if (/\r|\n/.test(line)) {
-        findings.push({ rule: "HTTP-CRLF-002", status: "400", detail: "Bare CR or LF detected in header line '" + line.replace(/[\r\n]/g, "") + "'." });
+        findings.push({ rule: "HTTP-CRLF-002", status: "400", detail: "Bare CR or LF detected in a header line." });
       }
       var clean = line.replace(/[\r\n]/g, "");
       var colon = clean.indexOf(":");
@@ -368,7 +368,7 @@
         continue;
       }
       var name = clean.slice(0, colon);
-      var val = clean.slice(colon + 1).trim();
+      var val = clean.slice(colon + 1).replace(/^[ \t]*/, "");
       if (!HEADER_NAME_RE.test(name)) {
         findings.push({ rule: "HTTP-HDR-NAME", status: "400", detail: "Invalid header field name '" + name + "' (whitespace or non-token char)." });
       }
@@ -391,7 +391,7 @@
     } else if (hosts.length > 1) {
       findings.push({ rule: "HTTP-HOST-001", status: "400", detail: "Duplicate Host headers rejected (R7-005)." });
     } else if (hosts.length === 1 && !validHostHeader(hosts[0])) {
-      findings.push({ rule: "HTTP-HOST-002", status: "400", detail: "Invalid Host header syntax: '" + hosts[0] + "'." });
+      findings.push({ rule: "HTTP-HOST-002", status: "400", detail: "Invalid Host header syntax." });
     }
 
     if (hasTe) {
@@ -436,7 +436,7 @@
     };
   }
 
-  function evaluateRedaction(raw) {
+  function evaluateRedaction(raw, emitTelemetry) {
     if (!raw) {
       return { verdict: "READY", tone: "idle", summary: "Paste synthetic log text containing benign fake markers to test redaction.", findings: [], preview: "" };
     }
@@ -452,7 +452,11 @@
       { id: "REDACT-WINPATH", re: /(?<![A-Za-z0-9])[A-Z]:[\\/](?:[^\\/\s]+[\\/])*[^\\/\s]+/gi, rep: "<path>", label: "Windows local file path" },
       { id: "REDACT-LINUXPATH", re: /(?<![\w/])\/(?:etc|home|root)(?:\/[^\s;,)'"]*)?/g, rep: "<path>", label: "Sensitive Linux system/user path" }
     ];
-    var text = raw;
+    var decoded = raw.replace(/\\u([0-9a-f]{4})|\\x([0-9a-f]{2})/gi, function (match, unicode, hex) {
+      return String.fromCharCode(parseInt(unicode || hex, 16));
+    });
+    var hasControl = /[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(decoded);
+    var text = decoded.replace(/\r\n?|\n/g, " ");
     var out = text;
     var findings = [];
     rules.forEach(function (rule) {
@@ -463,11 +467,11 @@
       }
     });
     var stripped = out.replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, "");
-    if (stripped !== out) {
-      findings.push({ rule: "REDACT-CTRL", status: "STRIPPED", detail: "Control, CRLF, ANSI, or BiDi override characters removed." });
+    if (hasControl || stripped !== out) {
+      findings.push({ rule: "REDACT-CTRL", status: "STRIPPED", detail: "Control, CRLF, ANSI, or BiDi override characters normalized or removed." });
       out = stripped;
     }
-    var safeFinal = out.replace(/[^A-Za-z0-9 _.<>:=-]/g, "");
+    var safeFinal = out.replace(/[^A-Za-z0-9 _.<>:=\/?&-]/g, "");
     if (findings.length === 0) {
       return {
         verdict: "CLEAN",
@@ -519,12 +523,13 @@
     }
   };
 
-  function evaluatePolicy(raw) {
+  function evaluatePolicy(raw, emitTelemetry) {
     if (!raw.trim()) {
       return { verdict: "READY", tone: "idle", summary: "Paste a TOML policy snippet matching policies/security-limits.toml.", findings: [], preview: "" };
     }
     var findings = [];
     var section = "";
+    var seenKeysBySection = Object.create(null);
     var maxConcurrent = 32;
     var queueSize = 64;
     var lines = raw.split(/\r?\n/);
@@ -540,6 +545,9 @@
           continue;
         }
         section = noComment.slice(1, -1).trim();
+        if (!Object.prototype.hasOwnProperty.call(seenKeysBySection, section)) {
+          seenKeysBySection[section] = Object.create(null);
+        }
         if (!Object.prototype.hasOwnProperty.call(POLICY_SCHEMA, section)) {
           findings.push({ rule: "POLICY-SECTION", status: "BLOCKED", detail: "Unknown section '[" + section + "]' rejected (fail-closed schema)." });
         }
@@ -556,6 +564,11 @@
         findings.push({ rule: "POLICY-KEY", status: "BLOCKED", detail: "Key '" + key + "' outside a known policy section." });
         continue;
       }
+      if (Object.prototype.hasOwnProperty.call(seenKeysBySection[section], key)) {
+        findings.push({ rule: "POLICY-DUPLICATE", status: "BLOCKED", detail: "Duplicate key '" + section + "." + key + "' rejected." });
+        continue;
+      }
+      seenKeysBySection[section][key] = true;
       var secSchema = POLICY_SCHEMA[section];
       if (!Object.prototype.hasOwnProperty.call(secSchema, key)) {
         findings.push({ rule: "POLICY-KEY", status: "BLOCKED", detail: "Unknown key '" + section + "." + key + "' rejected." });
@@ -629,7 +642,7 @@
     return low === "change_me" || low === "changeme" || low === "example" || low === "placeholder" || low === "redacted" || low === "none" || low === "null";
   }
 
-  function evaluateContainer(raw) {
+  function evaluateContainer(raw, emitTelemetry) {
     if (!raw.trim()) {
       return { verdict: "READY", tone: "idle", summary: "Paste a Dockerfile, Compose/Podman YAML, or pg_hba.conf snippet to inspect.", findings: [], preview: "" };
     }
@@ -812,11 +825,25 @@
       var httpFindingRules = Array.isArray(result.findings)
         ? result.findings.map(function (item) { return item.rule; }).join("|")
         : "";
-      ruleId = result.verdict === "ALLOWED"
-        ? "HTTP_200_BASELINE"
-        : httpFindingRules.indexOf("HTTP-HOST-001") >= 0
-          ? "R7-005_DUP_HOST"
-          : "CL_TE_SMUGGLING";
+      if (result.verdict === "ALLOWED") {
+        ruleId = "HTTP_200_BASELINE";
+      } else if (httpFindingRules.indexOf("HTTP-HOST-001") >= 0) {
+        ruleId = "R7-005_DUP_HOST";
+      } else if (httpFindingRules.indexOf("HTTP-TE-001") >= 0) {
+        ruleId = "CL_TE_SMUGGLING";
+      } else if (httpFindingRules.indexOf("HTTP-ROUTE-404") >= 0) {
+        ruleId = "HTTP_ROUTE_BLOCKED";
+      } else if (httpFindingRules.indexOf("HTTP-AUTH-401") >= 0) {
+        ruleId = "HTTP_AUTH_BLOCKED";
+      } else if (
+        httpFindingRules.indexOf("HTTP-CL-400") >= 0
+        || httpFindingRules.indexOf("HTTP-CRLF-002") >= 0
+        || httpFindingRules.indexOf("HTTP-HOST-002") >= 0
+      ) {
+        ruleId = "HTTP_HEADER_BLOCKED";
+      } else {
+        ruleId = "HTTP_BLOCKED";
+      }
       verdict = result.verdict === "ALLOWED" ? "ALLOWED" : "BLOCKED";
     } else if (activeArena === "redaction") {
       ruleId = result.verdict === "REDACTED" ? "REDACTION_FLAGGED" : "REDACTION_PASS";
@@ -825,8 +852,8 @@
       ruleId = result.verdict === "ALLOWED" ? "TOML_ALLOWED" : "TOML_INVALID_BOUND";
       verdict = result.verdict === "ALLOWED" ? "ALLOWED" : "BLOCKED";
     } else if (activeArena === "container") {
-      var hasFindings = Array.isArray(result.findings) && result.findings.length > 0;
-      ruleId = hasFindings ? "CONTAINER_AUDIT_FLAG" : "CONTAINER_AUDIT_PASS";
+      var hasFindings = result.verdict !== "CLEAN" && Array.isArray(result.findings) && result.findings.length > 0;
+      ruleId = hasFindings ? "CONTAINER_AUDIT_FLAG" : "CONTAINER_AUDIT_CLEAN";
       verdict = hasFindings ? "FLAGGED" : "ALLOWED";
     }
     window.dispatchEvent(new CustomEvent("optimus:arena-event", {
@@ -834,11 +861,11 @@
     }));
   }
 
-  function renderArenaResult(result) {
+  function renderArenaResult(result, emitTelemetry) {
     if (!arenaVerdict || !arenaSummary || !arenaFindings || !arenaPreview) {
       return;
     }
-    if (result && result.verdict !== "READY") {
+    if (emitTelemetry && result && result.verdict !== "READY") {
       dispatchArenaEvent(result);
     }
     arenaVerdict.textContent = result.verdict;
@@ -881,12 +908,12 @@
       pBtn.type = "button";
       pBtn.addEventListener("click", function () {
         arenaInput.value = preset.text;
-        renderArenaResult(mod.evaluate(preset.text));
+        renderArenaResult(mod.evaluate(preset.text, false), false);
       });
       arenaPresets.appendChild(pBtn);
     });
     arenaInput.value = mod.presets[0].text;
-    renderArenaResult(mod.evaluate(arenaInput.value));
+    renderArenaResult(mod.evaluate(arenaInput.value, false), false);
   }
 
   document.querySelectorAll(".arena-tab").forEach(function (tab) {
@@ -904,14 +931,14 @@
   var runBtn = document.getElementById("arena-run");
   if (runBtn && arenaInput) {
     runBtn.addEventListener("click", function () {
-      renderArenaResult(ARENA_MODULES[activeArena].evaluate(arenaInput.value));
+      renderArenaResult(ARENA_MODULES[activeArena].evaluate(arenaInput.value, true), true);
     });
   }
   var clearBtn = document.getElementById("arena-clear");
   if (clearBtn && arenaInput) {
     clearBtn.addEventListener("click", function () {
       arenaInput.value = "";
-      renderArenaResult(ARENA_MODULES[activeArena].evaluate(""));
+      renderArenaResult(ARENA_MODULES[activeArena].evaluate("", false), false);
     });
   }
   loadArenaModule("http");
