@@ -5,6 +5,7 @@ import hmac
 import importlib.metadata
 import os
 import platform
+import re
 import stat
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,10 @@ CRITICAL_RELATIVE_PATHS = (
 
 _FORBIDDEN_PARTS = {".env", "private", "secrets"}
 _FORBIDDEN_SUFFIXES = (".pem", ".key", ".crt")
+_ENCODED_SEPARATOR_RE = re.compile(r"%(?:2f|5c)", re.IGNORECASE)
+_WINDOWS_RESERVED_NAME_RE = re.compile(
+    r"(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])", re.IGNORECASE
+)
 
 
 def _is_junction(path: Path) -> bool:
@@ -34,6 +39,8 @@ def _validate_relative_path(relative_path: str) -> tuple[str, ...]:
         raise ValueError("manifest path must be a non-empty relative string")
     if "\x00" in relative_path:
         raise ValueError("manifest path contains a null byte")
+    if _ENCODED_SEPARATOR_RE.search(relative_path):
+        raise ValueError("manifest path contains an encoded separator")
     normalized = relative_path.replace("\\", "/")
     if normalized.startswith("/") or ":" in normalized:
         raise ValueError("manifest path must be relative without drive or stream markers")
@@ -43,6 +50,9 @@ def _validate_relative_path(relative_path: str) -> tuple[str, ...]:
     if any(part.endswith((".", " ")) for part in parts):
         raise ValueError("manifest path contains an ambiguous trailing character")
     for part in parts:
+        windows_base = part.split(".", 1)[0].rstrip(" .")
+        if _WINDOWS_RESERVED_NAME_RE.fullmatch(windows_base):
+            raise ValueError("manifest path contains a reserved Windows device name")
         lowered = part.casefold()
         if (
             lowered in _FORBIDDEN_PARTS

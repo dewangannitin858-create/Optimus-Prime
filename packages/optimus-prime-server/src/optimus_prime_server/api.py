@@ -17,6 +17,8 @@ MAX_BODY_BYTES = 4096
 _MAX_DRAIN_BYTES = 4096
 _MAX_PENDING_CLOSES = 128
 _REJECT_LINGER_SECONDS = 0.25
+_HEADER_NAME_RE = re.compile(r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+\Z")
+_REG_NAME_RE = re.compile(r"(?:[A-Za-z0-9._~!$&'()*+,;=-]|%[0-9A-Fa-f]{2})+\Z")
 
 
 def _drain_buffered_nonblocking(sock: Any, *, max_bytes: int = _MAX_DRAIN_BYTES) -> None:
@@ -60,6 +62,37 @@ def verify_bearer_token(header: str | None, expected_token: str) -> bool:
         return hmac.compare_digest(provided, expected_token)
     except TypeError:
         return False
+
+
+def _valid_host_header(value: str) -> bool:
+    if not value or value != value.strip() or any(ord(char) <= 32 or ord(char) == 127 for char in value):
+        return False
+    if value.startswith("["):
+        closing = value.find("]")
+        if closing < 0:
+            return False
+        try:
+            address = ipaddress.ip_address(value[1:closing])
+        except ValueError:
+            return False
+        if not isinstance(address, ipaddress.IPv6Address):
+            return False
+        suffix = value[closing + 1 :]
+        if not suffix:
+            return True
+        if not suffix.startswith(":"):
+            return False
+        port = suffix[1:]
+    else:
+        if value.count(":") > 1:
+            return False
+        host, separator, port = value.rpartition(":")
+        if not separator:
+            host = value
+            port = ""
+        if not _REG_NAME_RE.fullmatch(host):
+            return False
+    return not port or (port.isascii() and port.isdigit() and 0 < int(port) <= 65535)
 
 
 class RateLimiter:
@@ -326,16 +359,76 @@ def create_server(
         sys_version = ""
         timeout = 2.0
 
+        def parse_request(self) -> bool:
+            line = self.raw_requestline
+            if (
+                not line.endswith(b"\r\n")
+                or b"\r" in line[:-2]
+                or b"\n" in line[:-2]
+            ):
+                self.requestline = line.decode("iso-8859-1").rstrip("\r\n")
+                self.request_version = self.protocol_version
+                self.close_connection = True
+                self.send_error(400)
+                return False
+
+            source = self.rfile
+
+            class StrictHeaderReader:
+                def __init__(self, stream: Any) -> None:
+                    self.stream = stream
+                    self.invalid_line_ending = False
+
+                def readline(self, *args: Any) -> bytes:
+                    header_line = self.stream.readline(*args)
+                    if header_line and not header_line.endswith(b"\r\n"):
+                        self.invalid_line_ending = True
+                    if header_line.endswith(b"\r\n") and (
+                        b"\r" in header_line[:-2] or b"\n" in header_line[:-2]
+                    ):
+                        self.invalid_line_ending = True
+                    return header_line
+
+                def __getattr__(self, name: str) -> Any:
+                    return getattr(self.stream, name)
+
+            strict_reader = StrictHeaderReader(source)
+            self.rfile = strict_reader
+            try:
+                parsed = super().parse_request()
+            finally:
+                self.rfile = source
+            if strict_reader.invalid_line_ending:
+                self.send_error(400)
+                return False
+            return parsed
+
         def do_POST(self) -> None:
+            if any(not _HEADER_NAME_RE.fullmatch(name) for name in self.headers.keys()):
+                self._send(APIResponse(400, {"error": "invalid_header_name"}))
+                return
+            host_values = self.headers.get_all("Host", [])
+            if (
+                len(host_values) > 1
+                or (self.request_version == "HTTP/1.1" and len(host_values) != 1)
+                or (host_values and not _valid_host_header(host_values[0]))
+            ):
+                self._send(APIResponse(400, {"error": "invalid_host_header"}))
+                return
             if self.headers.get_all("Transfer-Encoding"):
                 self._send(APIResponse(400, {"error": "invalid_transfer_encoding"}))
-                return
-            if len(self.headers.get_all("Host", [])) > 1:
-                self._send(APIResponse(400, {"error": "invalid_host_header"}))
                 return
             authorization_values = self.headers.get_all("Authorization", [])
             if len(authorization_values) != 1:
                 self._send(APIResponse(401, {"error": "unauthorized"}))
+                return
+            content_type_values = self.headers.get_all("Content-Type", [])
+            if len(content_type_values) > 1 or (
+                content_type_values
+                and content_type_values[0].split(";", 1)[0].strip().casefold()
+                != "application/json"
+            ):
+                self._send(APIResponse(415, {"error": "unsupported_media_type"}))
                 return
             length_values = self.headers.get_all("Content-Length", [])
             if len(length_values) != 1:

@@ -12,6 +12,9 @@ from .sbom import generate_supply_chain_manifest
 
 _PLACEHOLDER = "__OPTIMUS_REPORT_JSON__"
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]")
+_WINDOWS_RESERVED_NAME_RE = re.compile(
+    r"(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])", re.IGNORECASE
+)
 
 
 def _is_junction(path: Path) -> bool:
@@ -67,8 +70,11 @@ def _validate_output_path(output_path: str | Path) -> Path:
             continue
         if ":" in part:
             raise ValueError("report output path contains a Windows alternate data stream")
-    if target.name.endswith((".", " ")):
-        raise ValueError("report output filename contains ambiguous trailing characters")
+        if part.endswith((".", " ")):
+            raise ValueError("report output path contains ambiguous trailing characters")
+        windows_base = part.split(".", 1)[0].rstrip(" .")
+        if _WINDOWS_RESERVED_NAME_RE.fullmatch(windows_base):
+            raise ValueError("report output path contains a reserved Windows device name")
     if target.is_symlink() or _is_junction(target):
         raise ValueError("report output path may not be a symlink or junction")
     if target.exists() and target.is_dir():
