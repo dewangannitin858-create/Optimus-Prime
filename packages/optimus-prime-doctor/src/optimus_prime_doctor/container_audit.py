@@ -54,6 +54,12 @@ _PORT_WILDCARD_RE = re.compile(r"""(?i)(?:0\.0\.0\.0|\[::\])(?::\d+)?""")
 _HOST_NS_RE = re.compile(r"""(?i)^(network_mode|pid|ipc|userns_mode)\s*:\s*["']?host["']?\s*$""")
 _PRIVILEGED_RE = re.compile(r"""(?i)^privileged\s*:\s*["']?true["']?\s*$""")
 _ROOT_USER_RE = re.compile(r"""(?i)^(?:root|0)(?::(?:root|0|\S+))?$""")
+_DANGEROUS_CAPABILITY_RE = re.compile(
+    r"(?i)(?<![A-Z0-9_])(?:CAP_)?(?:SYS_ADMIN|NET_ADMIN|SYS_PTRACE|ALL)(?![A-Z0-9_])"
+)
+_PG_LISTEN_ADDRESSES_RE = re.compile(
+    r"""(?i)^listen_addresses\s*=\s*('[^']*'|"[^"]*"|[^#\s]+)\s*(?:#.*)?$"""
+)
 _DOCKER_SOCK_RE = re.compile(r"""(?i)\b(?:docker|podman)\.sock\b""")
 _PLACEHOLDER_VALUES = {"", "change_me", "changeme", "example", "placeholder", "redacted", "none", "null"}
 
@@ -137,7 +143,10 @@ def _is_gateway_toml(path: Path) -> bool:
 
 
 def _is_db_init_script(path: Path) -> bool:
-    return path.name.casefold() == "pg_hba.conf" or path.suffix.casefold() in {".sql", ".sh", ".bash"}
+    return (
+        path.name.casefold() in {"pg_hba.conf", "postgresql.conf"}
+        or path.suffix.casefold() in {".sql", ".sh", ".bash"}
+    )
 
 
 def _is_candidate_file(path: Path) -> bool:
@@ -284,7 +293,7 @@ def _audit_dockerfile(file_label: str, text: str, findings: list[dict[str, Any]]
                         snippet=raw,
                     )
         elif instruction == "USER":
-            user_entries.append((line_no, value.split()[0]))
+            user_entries.append((line_no, value.split()[0].strip("\"'")))
         elif instruction == "RUN":
             if _PIPE_TO_SHELL_RE.search(value):
                 _add_finding(
@@ -340,6 +349,16 @@ def _audit_compose_yaml(file_label: str, text: str, findings: list[dict[str, Any
     current_service: str | None = None
     current_key: str | None = None
     current_key_indent: int | None = None
+
+    def add_capability_finding(line_no: int) -> None:
+        _add_finding(
+            findings,
+            file_label=file_label,
+            line=line_no,
+            rule_id="COMPOSE-011",
+            severity="high",
+            message="Dangerous Linux capability added to a container.",
+        )
 
     for line_no, raw_line in enumerate(text.splitlines(), start=1):
         no_comment = _strip_inline_comment(raw_line).rstrip()
@@ -460,6 +479,8 @@ def _audit_compose_yaml(file_label: str, text: str, findings: list[dict[str, Any
             v = val_part.strip().casefold()
             current_key = k
             current_key_indent = indent
+            if k == "cap_add" and _DANGEROUS_CAPABILITY_RE.search(v):
+                add_capability_finding(line_no)
             if k == "read_only" and v == "true":
                 svc["read_only"] = True
             elif k == "cap_drop" and "all" in v:
@@ -474,6 +495,8 @@ def _audit_compose_yaml(file_label: str, text: str, findings: list[dict[str, Any
             item = stripped[1:].strip().strip('"').strip("'").casefold()
             if current_key == "cap_drop" and item == "all":
                 svc["cap_drop_all"] = True
+            elif current_key == "cap_add" and _DANGEROUS_CAPABILITY_RE.search(item):
+                add_capability_finding(line_no)
             elif current_key == "security_opt" and item == "no-new-privileges:true":
                 svc["no_new_priv"] = True
 
@@ -545,6 +568,18 @@ def _audit_gateway_toml(file_label: str, text: str, findings: list[dict[str, Any
                         message=f"Privileged mode enabled at '{path}'.",
                     )
                 if isinstance(value, str):
+                    if key.casefold() == "listen_addresses":
+                        addresses = value.strip().strip("\"'").split(",")
+                        if any(address.strip() == "*" for address in addresses):
+                            _add_finding(
+                                findings,
+                                file_label=file_label,
+                                line=0,
+                                rule_id="DB-005",
+                                severity="high",
+                                message="Postgres listen_addresses includes a wildcard bind.",
+                                snippet=f"{path} = {value}",
+                            )
                     if _DOCKER_SOCK_RE.search(value):
                         _add_finding(
                             findings,
@@ -589,6 +624,19 @@ def _audit_db_init(file_label: str, text: str, findings: list[dict[str, Any]], *
         stripped = raw_line.strip()
         if not stripped or stripped.startswith("#") or (is_sql and stripped.startswith("--")):
             continue
+        listen_match = _PG_LISTEN_ADDRESSES_RE.match(stripped)
+        if listen_match:
+            addresses = listen_match.group(1).strip("\"'").split(",")
+            if any(address.strip() == "*" for address in addresses):
+                _add_finding(
+                    findings,
+                    file_label=file_label,
+                    line=line_no,
+                    rule_id="DB-005",
+                    severity="high",
+                    message="Postgres listen_addresses includes a wildcard bind.",
+                    snippet="listen_addresses = '*'",
+                )
         if _PG_HBA_TRUST_RE.search(stripped) or _PG_TRUST_ENV_RE.search(stripped):
             _add_finding(
                 findings,

@@ -164,6 +164,9 @@ def test_arena_telemetry_mapping_and_explicit_evaluate_gate() -> None:
     assert 'httpFindingRules.indexOf("HTTP-CL-400") >= 0' in dispatch
     assert 'httpFindingRules.indexOf("HTTP-CRLF-002") >= 0' in dispatch
     assert 'httpFindingRules.indexOf("HTTP-HOST-002") >= 0' in dispatch
+    assert dispatch.index('httpFindingRules.indexOf("HTTP-CRLF-002")') < dispatch.index(
+        'httpFindingRules.indexOf("HTTP-AUTH-401")'
+    )
     assert 'ruleId = "HTTP_ROUTE_BLOCKED"' in dispatch
     assert 'ruleId = "CL_TE_SMUGGLING"' in dispatch
     assert 'ruleId = "HTTP_AUTH_BLOCKED"' in dispatch
@@ -199,7 +202,7 @@ def test_redaction_newline_display_and_http_content_type_parity() -> None:
     redaction_start = app_js.index("function evaluateRedaction(raw, emitTelemetry)")
     redaction_end = app_js.index("var POLICY_SCHEMA", redaction_start)
     redaction = app_js[redaction_start:redaction_end]
-    assert 'var text = decoded.replace(/\\r\\n?|\\n/g, " ");' in redaction
+    assert 'var text = pemMasked.replace(/\\r\\n?|\\n/g, " ");' in redaction
     assert r"raw.replace(/\\u([0-9a-f]{4})|\\x([0-9a-f]{2})/gi" in redaction
     assert "String.fromCharCode(parseInt(unicode || hex, 16))" in redaction
     assert "var hasControl = /[\\x00-\\x1f\\x7f" in redaction
@@ -247,6 +250,43 @@ def test_http_header_redaction_and_host_trailing_whitespace_parity() -> None:
     assert host_finding and "hosts[0]" not in host_finding.group(0)
     assert '{"error": "invalid_host_header"}' in python_api
     assert "self.send_error(400)" in python_api
+
+
+def test_browser_simulator_covers_high_profile_redaction_and_container_rules() -> None:
+    app_js = (SITE_DIR / "app.js").read_text(encoding="utf-8")
+    responder = (
+        ROOT / "packages" / "optimus-prime-deception" / "src"
+        / "optimus_prime_deception" / "responder.py"
+    ).read_text(encoding="utf-8")
+    container_audit = (
+        ROOT / "packages" / "optimus-prime-doctor" / "src"
+        / "optimus_prime_doctor" / "container_audit.py"
+    ).read_text(encoding="utf-8")
+
+    assert "REDACT-PEM" in app_js
+    assert 'rule: "REDACT-CTRL"' in app_js
+    assert "PRIVATE KEY-----" in app_js
+    assert "client[_-]?secret" in app_js
+    assert "refresh_token" in app_js
+    assert r"/\x1b\[[0-9;?]*[ -/]*[@-~]/g" in app_js
+    assert r"/\bbearer\s+(?:" in app_js
+    assert "REDACT-ASSIGN" in app_js
+    assert "api[_-]?key" in app_js
+
+    assert "COMPOSE-011" in app_js
+    assert "SYS_ADMIN|NET_ADMIN|SYS_PTRACE|ALL" in app_js
+    assert r"USER\s+(?:" in app_js
+    assert "IDENTIFIED\\s+BY" in app_js
+    assert "DB-005" in app_js
+    assert "listen_addresses" in app_js
+
+    assert "_redact_pem_blocks" in responder
+    assert "_ANSI_CSI" in responder
+    assert "client[_-]?secret" in responder
+    assert "refresh_token" in responder
+    assert "COMPOSE-011" in container_audit
+    assert "DB-005" in container_audit
+    assert "postgresql.conf" in container_audit
 
 
 def test_telemetry_endpoint_is_privacy_and_validation_safe() -> None:

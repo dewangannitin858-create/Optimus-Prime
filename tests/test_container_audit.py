@@ -96,6 +96,69 @@ def test_detects_vulnerable_compose_podman_and_gateway_configs(tmp_path: Path) -
     assert gw_val not in json.dumps(report)
 
 
+def test_detects_dangerous_compose_cap_add_values(tmp_path: Path) -> None:
+    compose = tmp_path / "docker-compose.yml"
+    compose.write_text(
+        "services:\n"
+        "  app:\n"
+        "    cap_add:\n"
+        "      - SYS_ADMIN\n"
+        "      - CAP_NET_ADMIN\n"
+        "      - SYS_PTRACE\n"
+        "      - ALL\n",
+        encoding="utf-8",
+    )
+
+    report = audit_containers(tmp_path)
+    findings = [item for item in report["findings"] if item["rule_id"] == "COMPOSE-011"]
+    assert len(findings) == 4
+    assert all(item["severity"] == "high" for item in findings)
+
+
+def test_detects_quoted_root_users(tmp_path: Path) -> None:
+    dockerfile = tmp_path / "Dockerfile"
+    for user in ('"root"', "'root'", '"0"', '"0:0"'):
+        dockerfile.write_text(
+            f"FROM python:3.12-slim\nUSER {user}\n",
+            encoding="utf-8",
+        )
+        report = audit_containers(tmp_path)
+        assert any(
+            item["rule_id"] == "DOCKER-001"
+            for item in report["findings"]
+        ), user
+
+
+def test_detects_identified_by_sql_password_without_echo(tmp_path: Path) -> None:
+    sql_value = "SYNTH_IDENTIFIED_PASS_77"
+    init_sql = tmp_path / "init.sql"
+    init_sql.write_text(
+        f"CREATE USER app IDENTIFIED BY '{sql_value}';\n",
+        encoding="utf-8",
+    )
+
+    report = audit_containers(tmp_path)
+    assert any(item["rule_id"] == "DB-002" for item in report["findings"])
+    assert sql_value not in json.dumps(report)
+    assert "<redacted>" in json.dumps(report)
+
+
+def test_detects_postgres_wildcard_listen_addresses(tmp_path: Path) -> None:
+    postgres_conf = tmp_path / "postgresql.conf"
+    postgres_conf.write_text("listen_addresses = '*'\n", encoding="utf-8")
+    gateway_toml = tmp_path / "gateway.toml"
+    gateway_toml.write_text('listen_addresses = "localhost, *"\n', encoding="utf-8")
+
+    report = audit_containers(tmp_path)
+    wildcard_findings = [
+        item for item in report["findings"] if item["rule_id"] == "DB-005"
+    ]
+    assert {item["file"] for item in wildcard_findings} == {
+        "postgresql.conf",
+        "gateway.toml",
+    }
+
+
 def test_detects_vulnerable_db_init_scripts_and_redacts_pw(tmp_path: Path) -> None:
     db_val = "dbSynthVal_" + "554433"
     pg_hba = tmp_path / "pg_hba.conf"

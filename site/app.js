@@ -79,9 +79,9 @@
     {
       cat: "http",
       title: "Auth, Multiplicity & Query Boundaries (Round 8)",
-      scope: "Bearer edge cases, duplicate Authorization headers, exact /v1/status route without query bypass",
+      scope: "Bearer boundary inputs, duplicate Authorization headers, exact /v1/status route without query bypass",
       source: "tests/test_defensive_validation.py",
-      cases: 13
+      cases: 9
     },
     {
       cat: "http",
@@ -114,9 +114,9 @@
     {
       cat: "policy",
       title: "Static Container / DB-Init Audit Suite",
-      scope: "Repo audit (DOCKER-003 honest warning), vulnerable fixtures, secret redaction, symlink/size caps, CLI JSON",
+      scope: "Repo audit, dangerous capabilities, quoted root, SQL password redaction, wildcard Postgres bind, path/size caps, CLI JSON",
       source: "tests/test_container_audit.py",
-      cases: 6
+      cases: 10
     },
     {
       cat: "policy",
@@ -156,9 +156,9 @@
     {
       cat: "redaction",
       title: "Decoy Responder & Tarpit Logger Unit Checks",
-      scope: "Label sanitization and structured JSON event emission without opening sockets",
+      scope: "Label sanitization, PEM/credential/query/Bearer/ANSI redaction, structured event emission without sockets",
       source: "tests/test_deception.py",
-      cases: 2
+      cases: 3
     },
     {
       cat: "arena",
@@ -205,9 +205,9 @@
     {
       cat: "policy",
       title: "Showcase Site & Open Challenge Smoke Checks",
-      scope: "CSP/meta and same-origin telemetry checks, HUD privacy/allowlist checks, Vercel headers, offline logo presence, challenge doc & YAML form validation",
+      scope: "CSP/meta and same-origin telemetry checks, HUD privacy/rule mapping/tab-switch behavior, simulator regression guards, Vercel headers and challenge assets",
       source: "tests/test_site_and_challenge.py",
-      cases: 13
+      cases: 14
     }
   ];
 
@@ -442,9 +442,9 @@
     }
     var rules = [
       { id: "REDACT-COOKIE", re: /\b(set-cookie|cookie)\s*:\s*[^ \t\r\n]+/gi, rep: "$1: <redacted>", label: "Cookie / Set-Cookie header value" },
-      { id: "REDACT-QUERY", re: /([?&](?:token|access_token|api[_-]?key|apikey|key|secret|password|sig)=)[^&\s#]+/gi, rep: "$1<redacted>", label: "Sensitive URL query parameter" },
-      { id: "REDACT-ASSIGN", re: /\b(api[_-]?token|api[_-]?key|token|secret|password)\s*[:=]\s*[^\s,;]+/gi, rep: "$1=<redacted>", label: "Key/value credential assignment" },
-      { id: "REDACT-BEARER", re: /\bbearer\s+[A-Za-z0-9._~+/=-]+/gi, rep: "Bearer <redacted>", label: "Bearer authorization token" },
+      { id: "REDACT-QUERY", re: /([?&](?:token|access_token|refresh_token|id_token|oauth[_-]?(?:token|signature)|client[_-]?secret|api[_-]?key|apikey|key|secret[_-]?key|secret|password|sig)=)[^&\s#]+/gi, rep: "$1<redacted>", label: "Sensitive URL query parameter" },
+      { id: "REDACT-ASSIGN", re: /(?<![A-Za-z0-9_])(["']?[A-Za-z0-9_]*(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|credential|pwd)[A-Za-z0-9_]*["']?\s*[:=]\s*)(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,;]+)/gi, rep: "$1<redacted>", label: "Key/value credential assignment" },
+      { id: "REDACT-BEARER", re: /\bbearer\s+(?:"[^"\r\n]*"|'[^'\r\n]*'|[A-Za-z0-9._~+/=-]+)/gi, rep: "Bearer <redacted>", label: "Bearer authorization token" },
       { id: "REDACT-BASIC", re: /\bbasic\s+[A-Za-z0-9._~+/=-]+/gi, rep: "Basic <redacted>", label: "Basic authorization value" },
       { id: "REDACT-JWT", re: /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g, rep: "<jwt>", label: "JWT-shaped 3-part token" },
       { id: "REDACT-PREFIX", re: /\b(?:ghp_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16})\b/g, rep: "<redacted>", label: "Known credential prefix" },
@@ -456,9 +456,32 @@
       return String.fromCharCode(parseInt(unicode || hex, 16));
     });
     var hasControl = /[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(decoded);
-    var text = decoded.replace(/\r\n?|\n/g, " ");
-    var out = text;
+    var ansiStripped = decoded.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "");
+    var pemBegin = /-----BEGIN [^\r\n]*?PRIVATE KEY-----/gi;
+    var pemEnd = /-----END [^\r\n]*?PRIVATE KEY-----/gi;
+    var pemParts = [];
+    var pemCursor = 0;
+    var pemMatch;
+    while ((pemMatch = pemBegin.exec(ansiStripped)) !== null) {
+      pemParts.push(ansiStripped.slice(pemCursor, pemMatch.index), "<pem>");
+      pemEnd.lastIndex = pemBegin.lastIndex;
+      var endMatch = pemEnd.exec(ansiStripped);
+      if (!endMatch) {
+        pemCursor = ansiStripped.length;
+        pemBegin.lastIndex = ansiStripped.length;
+        break;
+      }
+      pemCursor = pemEnd.lastIndex;
+      pemBegin.lastIndex = pemCursor;
+    }
+    pemParts.push(ansiStripped.slice(pemCursor));
+    var pemMasked = pemParts.join("");
     var findings = [];
+    if (pemMasked !== ansiStripped) {
+      findings.push({ rule: "REDACT-PEM", status: "REDACTED", detail: "PEM private-key block masked." });
+    }
+    var text = pemMasked.replace(/\r\n?|\n/g, " ");
+    var out = text;
     rules.forEach(function (rule) {
       var replaced = out.replace(rule.re, rule.rep);
       if (replaced !== out) {
@@ -647,6 +670,8 @@
       return { verdict: "READY", tone: "idle", summary: "Paste a Dockerfile, Compose/Podman YAML, or pg_hba.conf snippet to inspect.", findings: [], preview: "" };
     }
     var findings = [];
+    var inCapAdd = false;
+    var capAddIndent = -1;
     var lines = raw.split(/\r?\n/);
     var assignSecretRe = /\b([A-Za-z0-9_]*(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|credential|pwd)[A-Za-z0-9_]*)\s*([:=])(?![-+?])\s*("[^"]*"|'[^']*'|[^\s;,]+)/gi;
 
@@ -656,6 +681,24 @@
         continue;
       }
       var ln = i + 1;
+      var indent = lines[i].length - lines[i].replace(/^\s*/, "").length;
+      var capAddMatch = /^cap_add\s*:\s*(.*)$/i.exec(trimmed);
+      if (capAddMatch) {
+        inCapAdd = true;
+        capAddIndent = indent;
+        if (/\b(?:CAP_)?(?:SYS_ADMIN|NET_ADMIN|SYS_PTRACE|ALL)\b/i.test(capAddMatch[1])) {
+          findings.push({ rule: "COMPOSE-011", status: "HIGH", detail: "Dangerous Linux capability added to a container." });
+        }
+      } else if (inCapAdd && indent <= capAddIndent && trimmed.indexOf(":") >= 0) {
+        inCapAdd = false;
+      } else if (inCapAdd && trimmed.charAt(0) === "-" && /\b(?:CAP_)?(?:SYS_ADMIN|NET_ADMIN|SYS_PTRACE|ALL)\b/i.test(trimmed.slice(1))) {
+        findings.push({ rule: "COMPOSE-011", status: "HIGH", detail: "Dangerous Linux capability added to a container." });
+      }
+      var listenMatch = /^listen_addresses\s*=\s*(?:'([^']*)'|"([^"]*)"|([^#\s]+))\s*(?:#.*)?$/i.exec(trimmed);
+      var listenAddresses = listenMatch ? (listenMatch[1] || listenMatch[2] || listenMatch[3] || "") : "";
+      if (listenMatch && listenAddresses.split(",").some(function (address) { return address.trim() === "*"; })) {
+        findings.push({ rule: "DB-005", status: "HIGH", detail: "Postgres listen_addresses includes a wildcard bind." });
+      }
       if (/^FROM\s+/i.test(trimmed)) {
         var img = trimmed.replace(/^FROM\s+/i, "").split(/\s+/).filter(function (t) { return t.indexOf("--") !== 0; })[0] || "";
         var lowImg = img.toLowerCase();
@@ -668,7 +711,7 @@
           }
         }
       }
-      if (/^USER\s+(?:root|0)(?::\S+)?\s*$/i.test(trimmed) || /^user\s*:\s*["']?(?:root|0)(?::\S+)?["']?\s*$/i.test(trimmed)) {
+      if (/^USER\s+(?:"(?:root|0)(?::(?:root|0|\S+))?"|'(?:root|0)(?::(?:root|0|\S+))?'|(?:root|0)(?::(?:root|0|\S+))?)\s*$/i.test(trimmed) || /^user\s*:\s*["']?(?:root|0)(?::\S+)?["']?\s*$/i.test(trimmed)) {
         findings.push({ rule: "DOCKER-001", status: "HIGH", detail: "Line " + ln + ": container configures root / UID 0 execution user." });
       }
       if (/^privileged\s*:\s*["']?true["']?\s*$/i.test(trimmed)) {
@@ -690,6 +733,10 @@
       }
       if (/\bchmod\s+(?:-[A-Za-z]+\s+)*(?:0?777|a\+rwx)\b/i.test(trimmed)) {
         findings.push({ rule: "DB-004", status: "HIGH", detail: "Line " + ln + ": overly permissive chmod 777 / a+rwx detected." });
+      }
+      var sqlPassword = /\b(?:IDENTIFIED\s+BY|WITH\s+PASSWORD)\s+(['"])([^'"]*)\1/i.exec(trimmed);
+      if (sqlPassword && !isPlaceholderVal(sqlPassword[2])) {
+        findings.push({ rule: "DB-002", status: "HIGH", detail: "Hardcoded database password detected in init script (value redacted)." });
       }
       if (/\b(?:curl|wget)\b[^|\r\n]*\|\s*(?:sudo\s+)?(?:\/(?:usr\/)?bin\/)?(?:sh|bash|dash|zsh)\b/i.test(trimmed)) {
         findings.push({ rule: "DOCKER-004", status: "HIGH", detail: "Line " + ln + ": remote script piped directly into a shell." });
@@ -833,14 +880,14 @@
         ruleId = "CL_TE_SMUGGLING";
       } else if (httpFindingRules.indexOf("HTTP-ROUTE-404") >= 0) {
         ruleId = "HTTP_ROUTE_BLOCKED";
-      } else if (httpFindingRules.indexOf("HTTP-AUTH-401") >= 0) {
-        ruleId = "HTTP_AUTH_BLOCKED";
       } else if (
         httpFindingRules.indexOf("HTTP-CL-400") >= 0
         || httpFindingRules.indexOf("HTTP-CRLF-002") >= 0
         || httpFindingRules.indexOf("HTTP-HOST-002") >= 0
       ) {
         ruleId = "HTTP_HEADER_BLOCKED";
+      } else if (httpFindingRules.indexOf("HTTP-AUTH-401") >= 0) {
+        ruleId = "HTTP_AUTH_BLOCKED";
       } else {
         ruleId = "HTTP_BLOCKED";
       }

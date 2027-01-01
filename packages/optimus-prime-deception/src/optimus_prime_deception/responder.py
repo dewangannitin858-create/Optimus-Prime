@@ -13,15 +13,21 @@ from datetime import datetime, timezone
 
 _COOKIE_HEADER = re.compile(r"(?i)\b(set-cookie|cookie)\s*:\s*[^\r\n]+")
 _QUERY_SECRET = re.compile(
-    r"(?i)([?&](?:token|access_token|api[_-]?key|apikey|key|secret|password|sig)=)[^&\s#]+"
+    r"(?i)([?&](?:token|access_token|refresh_token|id_token|oauth[_-]?(?:token|signature)|client[_-]?secret|api[_-]?key|apikey|key|secret[_-]?key|secret|password|sig)=)[^&\s#]+"
 )
 _SECRET_ASSIGNMENT = re.compile(
-    r"(?i)\b(api[_-]?token|api[_-]?key|token|secret|password)\s*[:=]\s*[^\s,;]+"
+    r"""(?i)(?<![A-Za-z0-9_])(["']?[A-Za-z0-9_]*(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|credential|pwd)[A-Za-z0-9_]*["']?\s*[:=]\s*)(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,;]+)"""
 )
-_BEARER_VALUE = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]+")
+_BEARER_VALUE = re.compile(
+    r"""(?i)\bbearer\s+(?:"[^"\r\n]*"|'[^'\r\n]*'|[A-Za-z0-9._~+/=-]+)"""
+)
 _BASIC_VALUE = re.compile(r"(?i)\bbasic\s+[A-Za-z0-9._~+/=-]+")
 _JWT_TOKEN = re.compile(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*")
 _PEM_HEADER = re.compile(r"(?i)-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|-----END (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----")
+_PEM_BEGIN = re.compile(r"(?i)-----BEGIN [^\r\n]*?PRIVATE KEY-----")
+_PEM_END = re.compile(r"(?i)-----END [^\r\n]*?PRIVATE KEY-----")
+_ANSI_CSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
+_ESCAPE_SEQUENCE = re.compile(r"\\u([0-9a-f]{4})|\\x([0-9a-f]{2})", re.IGNORECASE)
 _CRED_PREFIX = re.compile(
     r"\b(?:ghp_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16})\b"
 )
@@ -31,10 +37,31 @@ _SENSITIVE_LINUX_PATH = re.compile(r"(?<![\w/])/(?:etc|home|root)(?:/[^\s;,)'\"]
 _UNIX_PATH = re.compile(r"(?<![\w:/])/(?:[^/\s]+/)*[^/\s]+")
 
 
+def _redact_pem_blocks(value: str) -> str:
+    parts: list[str] = []
+    cursor = 0
+    while True:
+        begin = _PEM_BEGIN.search(value, cursor)
+        if begin is None:
+            parts.append(value[cursor:])
+            return "".join(parts)
+        parts.append(value[cursor : begin.start()])
+        end = _PEM_END.search(value, begin.end())
+        parts.append("<pem>")
+        if end is None:
+            return "".join(parts)
+        cursor = end.end()
+
+
 def _safe_label(value: str) -> str:
+    value = _ESCAPE_SEQUENCE.sub(
+        lambda match: chr(int(match.group(1) or match.group(2), 16)), value
+    )
+    value = _redact_pem_blocks(value)
+    value = _ANSI_CSI.sub("", value)
     value = _COOKIE_HEADER.sub(r"\1: <redacted>", value)
     value = _QUERY_SECRET.sub(r"\1<redacted>", value)
-    value = _SECRET_ASSIGNMENT.sub(r"\1=<redacted>", value)
+    value = _SECRET_ASSIGNMENT.sub(r"\1<redacted>", value)
     value = _BEARER_VALUE.sub("Bearer <redacted>", value)
     value = _BASIC_VALUE.sub("Basic <redacted>", value)
     value = _JWT_TOKEN.sub("<jwt>", value)
@@ -44,7 +71,7 @@ def _safe_label(value: str) -> str:
     value = _WINDOWS_PATH.sub("<path>", value)
     value = _SENSITIVE_LINUX_PATH.sub("<path>", value)
     value = _UNIX_PATH.sub("<path>", value)
-    return re.sub(r"[^A-Za-z0-9 _.-]", "", value)
+    return re.sub(r"[^A-Za-z0-9 _./:=?&-]", "", value)
 
 
 @dataclass(frozen=True)

@@ -49,7 +49,7 @@ Remove-Item Env:OPTIMUS_PRIME_API_TOKEN -ErrorAction SilentlyContinue
 
 | Built & Verified Today (`v0.3.0`) | Next Roadmap (Not Claimed Yet) |
 | --- | --- |
-| `427` passing pytest checks (`0` failed, `0` skipped) including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, `R7-001`–`R7-013`, HUD/telemetry privacy and mapping tests, and site/challenge smoke checks | Live Linux Docker runtime execution inside an isolated disposable VM |
+| `433` passing pytest checks (`0` failed, `0` skipped) including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, `R7-001`–`R7-013`, HUD/telemetry privacy and mapping tests, and site/challenge smoke checks | Live Linux Docker runtime execution inside an isolated disposable VM |
 | Bandit `0` Medium / `0` High (`4` Low informational `B404`/`B603` reviewed) | Digest-pinned container base image (closing `DOCKER-003` on `python:3.12.10-slim`) |
 | Loopback-only, read-only CLI (`--playbook`, `--sbom`, `--analyze-events`, `--audit-containers`, `--export-report`) | Hash-locked dependency lockfile + signed external CycloneDX/SPDX SBOM |
 | Hardened loopback API (`401`/`405`/`429`/`503`), TOML policy-as-code, Windows/POSIX lifecycle scripts | Multi-host / MSME deployment profile with TLS termination & centralized off-host checkpoints |
