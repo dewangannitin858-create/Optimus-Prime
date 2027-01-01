@@ -265,6 +265,9 @@
     if (!value || value !== value.trim()) {
       return false;
     }
+    if (value.charAt(value.length - 1) === ".") {
+      return false;
+    }
     for (var i = 0; i < value.length; i += 1) {
       var code = value.charCodeAt(i);
       if (code <= 32 || code === 127) {
@@ -438,7 +441,7 @@
       return { verdict: "READY", tone: "idle", summary: "Paste synthetic log text containing benign fake markers to test redaction.", findings: [], preview: "" };
     }
     var rules = [
-      { id: "REDACT-COOKIE", re: /\b(set-cookie|cookie)\s*:\s*[^\r\n]+/gi, rep: "$1: <redacted>", label: "Cookie / Set-Cookie header value" },
+      { id: "REDACT-COOKIE", re: /\b(set-cookie|cookie)\s*:\s*[^ \t\r\n]+/gi, rep: "$1: <redacted>", label: "Cookie / Set-Cookie header value" },
       { id: "REDACT-QUERY", re: /([?&](?:token|access_token|api[_-]?key|apikey|key|secret|password|sig)=)[^&\s#]+/gi, rep: "$1<redacted>", label: "Sensitive URL query parameter" },
       { id: "REDACT-ASSIGN", re: /\b(api[_-]?token|api[_-]?key|token|secret|password)\s*[:=]\s*[^\s,;]+/gi, rep: "$1=<redacted>", label: "Key/value credential assignment" },
       { id: "REDACT-BEARER", re: /\bbearer\s+[A-Za-z0-9._~+/=-]+/gi, rep: "Bearer <redacted>", label: "Bearer authorization token" },
@@ -449,7 +452,7 @@
       { id: "REDACT-WINPATH", re: /(?<![A-Za-z0-9])[A-Z]:[\\/](?:[^\\/\s]+[\\/])*[^\\/\s]+/gi, rep: "<path>", label: "Windows local file path" },
       { id: "REDACT-LINUXPATH", re: /(?<![\w/])\/(?:etc|home|root)(?:\/[^\s;,)'"]*)?/g, rep: "<path>", label: "Sensitive Linux system/user path" }
     ];
-    var text = decodeEscapes(raw);
+    var text = raw;
     var out = text;
     var findings = [];
     rules.forEach(function (rule) {
@@ -794,6 +797,7 @@
 
   var activeArena = "http";
   var arenaLabel = document.getElementById("arena-input-label");
+  var arenaInputHint = document.getElementById("arena-input-hint");
   var arenaInput = document.getElementById("arena-input");
   var arenaPresets = document.getElementById("arena-presets");
   var arenaVerdict = document.getElementById("arena-verdict");
@@ -834,6 +838,11 @@
       return;
     }
     arenaLabel.textContent = mod.label;
+    if (arenaInputHint) {
+      arenaInputHint.textContent = key === "redaction"
+        ? "Paste literal text; backslash sequences are preserved"
+        : "Use \\r\\n escape or newlines";
+    }
     clearEl(arenaPresets);
     mod.presets.forEach(function (preset) {
       var pBtn = makeEl("button", "preset-btn", preset.name);
