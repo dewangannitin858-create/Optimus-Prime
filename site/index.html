@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none';" />
+  <meta name="description" content="Optimus-Prime — local-first, loopback-only defensive security diagnostics and hardening toolkit built with Python 3.12+ and minimal dependencies." />
+  <title>Optimus-Prime — Local-First Defensive Security Toolkit</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div id="scroll-progress" class="scroll-progress-bar"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="#hero" aria-label="Optimus-Prime Home">
+        <img src="assets/optimus-prime-logo.jpg" alt="Optimus-Prime shield logo" class="brand-logo" width="36" height="36" />
+        <span class="brand-name">Optimus-Prime</span>
+        <span class="brand-badge">v0.3.0</span>
+      </a>
+
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
+        <a href="#journey">Hardening</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#testing-arena">Testing Arena</a>
+        <a href="#open-challenge">Open Challenge</a>
+        <a href="#install">Install</a>
+        <a class="nav-cta" href="https://github.com/dewangannitin858-create/Optimus-Prime" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="hero" class="hero section">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal is-visible">
+          <div class="eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Offline-First &bull; Loopback-Only (<code>127.0.0.1</code>) &bull; Zero Telemetry
+          </div>
+          <h1>Defend locally.<br /><span class="gradient-text">Verify honestly.</span></h1>
+          <p class="hero-subtitle">
+            Optimus-Prime is a local-first, loopback-only defensive security diagnostics and hardening toolkit built with Python 3.12+ and minimal dependencies. Designed for transparent testing, fail-closed parsing, and verifiable evidence—with no cloud lock-in or production overclaiming.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#testing-arena">Try Testing Arena</a>
+            <a class="btn btn-secondary" href="#open-challenge">Open Challenge</a>
+            <a class="btn btn-ghost" href="#install">Install Anywhere</a>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal is-visible">
+          <div class="logo-card glass-card">
+            <div class="logo-ring" aria-hidden="true"></div>
+            <img src="assets/optimus-prime-logo.jpg" alt="Optimus-Prime Logo" class="hero-logo" width="260" height="260" />
+            <div class="logo-meta">
+              <span class="mono">POST /v1/status</span>
+              <span class="status-pill status-clean">127.0.0.1 ONLY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container metrics-strip reveal">
+        <article class="metric-card glass-card">
+          <span class="metric-value">345</span>
+          <span class="metric-label">Verified pytest checks</span>
+          <span class="metric-note">0 failed, 0 skipped</span>
+        </article>
+        <article class="metric-card glass-card">
+          <span class="metric-value">0</span>
+          <span class="metric-label">Bandit Medium / High</span>
+          <span class="metric-note">4 Low informational reviewed</span>
+        </article>
+        <article class="metric-card glass-card">
+          <span class="metric-value">Py 3.12+</span>
+          <span class="metric-label">Polyglot minimal stack</span>
+          <span class="metric-note">PyYAML runtime &bull; stdlib scanners</span>
+        </article>
+        <article class="metric-card glass-card">
+          <span class="metric-value">127.0.0.1</span>
+          <span class="metric-label">Strict loopback boundary</span>
+          <span class="metric-note">No external calls or telemetry</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="journey" class="section">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Scroll-Story</span>
+          <h2>Architecture &amp; Hardening Journey (Rounds 1–8)</h2>
+          <p>Every defensive claim maps directly to committed code, adversarial tests, and dated audit reports inside the repository.</p>
+        </div>
+
+        <ol class="timeline">
+          <li class="timeline-item reveal">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="timeline-card glass-card">
+              <div class="timeline-top">
+                <span class="tag-cyan">Rounds 1–2 &bull; v0.1.0</span>
+                <span class="mono muted">ATK-001–ATK-100</span>
+              </div>
+              <h3>Core Boundaries &amp; 100 Adversarial Vectors</h3>
+              <p>Established the 8-package modular workspace, hardened YAML playbook loader (64 KiB cap, alias/duplicate/merge-key/ADS rejection), loopback-only Ollama routing, canonical SHA-256 hash-chained audit logs with off-host checkpoints, SHA-pinned GitHub Actions CI, and air-gapped Compose blueprint.</p>
+              <div class="timeline-links">
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/docs/red-vs-blue-report.md" target="_blank" rel="noopener noreferrer">docs/red-vs-blue-report.md</a>
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/docs/red-vs-blue-round2-report.md" target="_blank" rel="noopener noreferrer">docs/red-vs-blue-round2-report.md</a>
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/docs/red-vs-blue-lab-guide.md" target="_blank" rel="noopener noreferrer">docs/red-vs-blue-lab-guide.md</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="timeline-item reveal">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="timeline-card glass-card">
+              <div class="timeline-top">
+                <span class="tag-cyan">Rounds 3–4 &bull; v0.2.0 Prep</span>
+                <span class="mono muted">R3-01 &bull; ARENA-001–035</span>
+              </div>
+              <h3>Industry Scanners &amp; Loopback Cyber Arena</h3>
+              <p>Ran Bandit and <code>pip-audit</code> alongside live raw-TCP tests. Fixed HTTP/0.9 CRLF header suppression (<code>R3-01</code>), Slowloris idle hangs (<code>2.0s</code> timeout), CL.TE smuggling, truncated bodies, negative <code>Content-Length</code>, and <code>Basic</code> / forward-slash Windows path redaction across 41 arena cases.</p>
+              <div class="timeline-links">
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/docs/real-world-audit-round3.md" target="_blank" rel="noopener noreferrer">docs/real-world-audit-round3.md</a>
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/docs/cyber-arena-round4.md" target="_blank" rel="noopener noreferrer">docs/cyber-arena-round4.md</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="timeline-item reveal">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="timeline-card glass-card">
+              <div class="timeline-top">
+                <span class="tag-cyan">Rounds 5–6 &bull; v0.2.0</span>
+                <span class="mono muted">503 Cap &bull; --sbom &bull; --audit-containers</span>
+              </div>
+              <h3>Supply-Chain Integrity, Anomaly Triage &amp; Static Container Audit</h3>
+              <p>Added bounded <code>max_concurrent_requests=32</code> (<code>503 server_busy</code>), Linux TCP <code>RST</code> / backlog hardening, linear-time ReDoS-safe deception redaction, stdlib <code>--sbom</code> manifest &amp; drift checks, <code>--analyze-events</code> heuristic anomaly detector, and <code>--audit-containers</code> for Dockerfiles, Compose/Podman/gateway configs, and DB-init scripts.</p>
+              <div class="timeline-links">
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/docs/cyber-arena-round5.md" target="_blank" rel="noopener noreferrer">docs/cyber-arena-round5.md</a>
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/docs/local-verification.md" target="_blank" rel="noopener noreferrer">docs/local-verification.md</a>
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG.md</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="timeline-item reveal">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="timeline-card glass-card">
+              <div class="timeline-top">
+                <span class="tag-cyan">Round 7 &bull; v0.3.0</span>
+                <span class="mono muted">R7-001–R7-013</span>
+              </div>
+              <h3>Policy-as-Code, Lifecycle Scripts &amp; Strict-CSP Report Viewer</h3>
+              <p>Added fail-closed <code>policies/security-limits.toml</code> loader, Windows PowerShell &amp; POSIX Bash <code>deploy</code>/<code>verify</code>/<code>stop</code> scripts, <code>Makefile</code>, offline strict-CSP <code>--export-report</code> viewer, duplicate-<code>Host</code> rejection (<code>R7-005</code>), Windows drive-root ADS fix (<code>R7-013</code>), CI shell checks, and the one-page Evaluator Guide.</p>
+              <div class="timeline-links">
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/docs/cyber-arena-round7.md" target="_blank" rel="noopener noreferrer">docs/cyber-arena-round7.md</a>
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/docs/evaluator-guide.md" target="_blank" rel="noopener noreferrer">docs/evaluator-guide.md</a>
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/DEPLOY.md" target="_blank" rel="noopener noreferrer">DEPLOY.md</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="timeline-item reveal">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="timeline-card glass-card">
+              <div class="timeline-top">
+                <span class="tag-cyan">Round 8 &bull; Post-v0.3.0 main</span>
+                <span class="mono muted">69 RFC 9112 Boundary Cases</span>
+              </div>
+              <h3>Tightened RFC 9112 Framing, Host, Media-Type &amp; Reserved-Path Checks</h3>
+              <p>Commits <code>1ccd8b8</code>, <code>b7a0379</code>, and <code>eb9732a</code> added strict CRLF header-line enforcement, RFC 9112 header-name / <code>Host</code> validation, single <code>application/json</code> media-type checking, Windows reserved-name/traversal rejection in <code>sbom.py</code> &amp; <code>report_export.py</code>, and 69 new boundary test cases (Linux CI-verified).</p>
+              <div class="timeline-links">
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/tests/test_defensive_validation.py" target="_blank" rel="noopener noreferrer">tests/test_defensive_validation.py</a>
+                <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/packages/optimus-prime-server/src/optimus_prime_server/api.py" target="_blank" rel="noopener noreferrer">optimus_prime_server/api.py</a>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Verified Evidence</span>
+          <h2>Benchmark &amp; Verification Matrix</h2>
+          <p>Exact collected counts from <code>tests/</code> — zero synthetic scores or extrapolated benchmarks. Total verified suite: <strong>345 tests</strong> (<code>339</code> defensive/unit tests + <code>6</code> site &amp; challenge smoke checks).</p>
+        </div>
+
+        <div class="filter-bar reveal" role="tablist" aria-label="Filter verification matrix">
+          <button class="filter-btn active" type="button" role="tab" aria-selected="true" data-filter="all">All Suites (345)</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="http">HTTP Framing &amp; Auth</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="policy">Policy, Paths &amp; Audit</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="redaction">Deception &amp; Redaction</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="arena">Cyber Arena Rounds</button>
+        </div>
+
+        <div class="glass-card table-card reveal">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Category / Suite</th>
+                <th>Verified Scope</th>
+                <th>Repository Source</th>
+                <th class="num-col">Cases</th>
+              </tr>
+            </thead>
+            <tbody id="benchmark-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="honesty-grid reveal">
+          <article class="glass-card honesty-card">
+            <h3 class="honesty-title status-text-clean">Built &amp; Verified Today</h3>
+            <ul class="check-list">
+              <li>Loopback-only HTTP API (<code>POST /v1/status</code>) with constant-time entropy-checked Bearer auth, rate limiter, <code>503</code> connection cap, and mandatory security headers.</li>
+              <li>Read-only CLI (<code>--playbook</code>, <code>--sbom</code>, <code>--analyze-events</code>, <code>--audit-containers</code>, <code>--export-report</code>) with zero external network calls or telemetry.</li>
+              <li>Fail-closed TOML policy loader (<code>policies/security-limits.toml</code>), cross-platform PowerShell/Bash lifecycle scripts, and SHA-pinned GitHub Actions CI.</li>
+              <li>Canonical SHA-256 hash-chained audit logs with off-host checkpoint verification and root-confined, symlink/junction/hard-link-rejecting file I/O.</li>
+              <li>345 passing pytest checks (<code>0</code> failed, <code>0</code> skipped) and Bandit <code>0</code> Medium / <code>0</code> High (<code>4</code> Low informational reviewed).</li>
+            </ul>
+          </article>
+
+          <article class="glass-card honesty-card">
+            <h3 class="honesty-title status-text-warn">Pending Limitations (Honest Scope)</h3>
+            <ul class="warn-list">
+              <li><strong><code>DOCKER-003</code> (medium):</strong> <code>packages/optimus-prime-sandbox/Dockerfile</code> uses <code>python:3.12.10-slim</code> without an immutable <code>@sha256:</code> digest pin.</li>
+              <li><strong>Static-only container checks:</strong> Live Docker runtime execution on an isolated Linux host has not been performed yet.</li>
+              <li><strong>Local <code>--sbom</code> manifest only:</strong> Produces a local integrity manifest, not a signed external CycloneDX/SPDX SBOM or hash-locked lockfile.</li>
+              <li><strong>Dry-run &amp; inert boundaries:</strong> <code>containment_node</code> and <code>auto_patcher_node</code> remain locked to <code>dry_run=True</code>; <code>DEEP</code>/<code>EXTREME</code> stubs remain inert; <code>SCAN_DEFAULT_CREDS</code> returns <code>not_executed</code>.</li>
+              <li><strong>Heuristic anomaly detection:</strong> <code>--analyze-events</code> is a local triage helper, not a replacement for a full EDR/SIEM or continuous OS daemon.</li>
+              <li><strong>Third-party pentest pending:</strong> Independent external penetration testing is still required before production claims.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="testing-arena" class="section">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Interactive Simulator</span>
+          <h2>Testing Arena (Browser Rule Simulator)</h2>
+          <p>Explore how Optimus-Prime's defensive rules classify inputs — try presets or paste your own benign synthetic test case.</p>
+        </div>
+
+        <div class="callout-info glass-card reveal" role="note">
+          <strong>Client-Side Simulator Notice:</strong> This arena mirrors Optimus-Prime's real Python rules purely inside your browser. It runs <strong>100% locally</strong>, sends <strong>zero network requests</strong>, and does <strong>not</strong> expose a live server. To test the real Python server, use the <a href="#open-challenge">Open Challenge Arena</a> on your own isolated <code>127.0.0.1</code> host.
+        </div>
+
+        <div class="arena-shell glass-card reveal">
+          <div class="tab-bar" role="tablist" aria-label="Testing Arena modules">
+            <button class="arena-tab active" type="button" role="tab" aria-selected="true" data-arena="http">HTTP/1.1 Framing</button>
+            <button class="arena-tab" type="button" role="tab" aria-selected="false" data-arena="redaction">Redaction Lab</button>
+            <button class="arena-tab" type="button" role="tab" aria-selected="false" data-arena="policy">TOML Policy Bounds</button>
+            <button class="arena-tab" type="button" role="tab" aria-selected="false" data-arena="container">Container / DB Quick-Check</button>
+          </div>
+
+          <div class="arena-body">
+            <div class="preset-row">
+              <span class="preset-label">Presets:</span>
+              <div id="arena-presets" class="preset-buttons"></div>
+            </div>
+
+            <div class="arena-grid">
+              <div class="arena-input-pane">
+                <div class="pane-head">
+                  <label for="arena-input" id="arena-input-label">Raw HTTP/1.1 Request Preview</label>
+                  <span class="mono muted small">Use \r\n escape or newlines</span>
+                </div>
+                <textarea id="arena-input" class="arena-textarea mono" rows="10" spellcheck="false"></textarea>
+                <div class="arena-actions">
+                  <button id="arena-run" class="btn btn-primary" type="button">Evaluate Input</button>
+                  <button id="arena-clear" class="btn btn-ghost" type="button">Clear</button>
+                </div>
+              </div>
+
+              <div class="arena-output-pane" aria-live="polite">
+                <div class="pane-head">
+                  <span>Verdict &amp; Rule Analysis</span>
+                  <span id="arena-verdict" class="status-pill status-idle">READY</span>
+                </div>
+                <div id="arena-summary" class="arena-summary">Select a preset or click Evaluate Input to run the mirrored client-side check.</div>
+                <div id="arena-findings" class="arena-findings"></div>
+                <pre id="arena-preview" class="arena-preview mono hidden"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="open-challenge" class="section">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Authorized Local CTF</span>
+          <h2>Open Challenge Arena</h2>
+          <p>Can you find a genuine bypass against Optimus-Prime's real Python <code>127.0.0.1</code> server, policy loader, auditor, or escaping layer? Every accepted report becomes a permanent regression test.</p>
+        </div>
+
+        <div class="callout-warn glass-card reveal" role="note">
+          <strong>Safety Scope &amp; Why There Is No Public Live Target:</strong> Optimus-Prime intentionally refuses to bind beyond loopback (<code>127.0.0.1</code> / <code>::1</code>). Hosting a raw loopback defense prototype publicly would violate its own architecture and invite abuse. Challengers run the real server locally on their own isolated machine or disposable VM. Never target systems you do not own.
+        </div>
+
+        <div class="tracks-grid">
+          <article class="glass-card track-card reveal">
+            <span class="track-id">TRACK A</span>
+            <h3>HTTP/1.1 Framing &amp; Header Parsing</h3>
+            <p>Test <code>api.py</code> for request smuggling, duplicate/malformed <code>Host</code> or <code>Content-Length</code>, bare CR/LF, header-name tokens, or status/header suppression.</p>
+          </article>
+          <article class="glass-card track-card reveal">
+            <span class="track-id">TRACK B</span>
+            <h3>Auth, JSON &amp; Path Boundaries</h3>
+            <p>Probe Bearer entropy/comparison, rate-limiter keying, duplicate/deep/NaN JSON bodies, traversal encodings, Windows ADS, reserved names, or symlink escapes.</p>
+          </article>
+          <article class="glass-card track-card reveal">
+            <span class="track-id">TRACK C</span>
+            <h3>Policy-as-Code TOML Tampering</h3>
+            <p>Try weakening <code>policies/security-limits.toml</code> via bool-as-int coercions, boundary inversions, unknown keys, non-UTF-8 bytes, oversized files, or links.</p>
+          </article>
+          <article class="glass-card track-card reveal">
+            <span class="track-id">TRACK D</span>
+            <h3>Container / Podman / DB Auditor Evasion</h3>
+            <p>Craft synthetic Dockerfiles, Compose/Podman YAML, gateway TOML, SQL, or <code>pg_hba.conf</code> fixtures that slip past <code>container_audit.py</code> or leak raw secrets.</p>
+          </article>
+          <article class="glass-card track-card reveal">
+            <span class="track-id">TRACK E</span>
+            <h3>Redaction &amp; Report Escaping</h3>
+            <p>Test <code>responder.py</code> for unredacted tokens/paths or ReDoS slowdowns, or probe <code>report_export.py</code> / <code>assets/report-*</code> for escaping or CSP weaknesses.</p>
+          </article>
+        </div>
+
+        <div class="glass-card challenge-runner reveal">
+          <div class="challenge-runner-head">
+            <h3>3-Minute Local Challenge Setup</h3>
+            <div class="mini-tabs" role="tablist" aria-label="Challenge OS selector">
+              <button class="mini-tab active" type="button" role="tab" aria-selected="true" data-chal-os="win">Windows (PowerShell)</button>
+              <button class="mini-tab" type="button" role="tab" aria-selected="false" data-chal-os="unix">Linux / macOS (Bash)</button>
+            </div>
+          </div>
+          <div class="code-box">
+            <pre id="challenge-code" class="code-block mono"></pre>
+            <button class="copy-btn" type="button" data-copy-target="challenge-code">Copy</button>
+          </div>
+          <div class="challenge-footer">
+            <ul class="roe-list">
+              <li>Test strictly on your own isolated <code>127.0.0.1</code> instance using synthetic data only.</li>
+              <li>Do not submit malware, real credentials, or weaponized exploit chains.</li>
+              <li>For critical vulnerabilities, use private disclosure via <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a> first.</li>
+            </ul>
+            <div class="challenge-ctas">
+              <a class="btn btn-primary" href="https://github.com/dewangannitin858-create/Optimus-Prime/issues/new?template=open_challenge.yml" target="_blank" rel="noopener noreferrer">Submit a Verified Bypass</a>
+              <a class="btn btn-secondary" href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/OPEN-CHALLENGE.md" target="_blank" rel="noopener noreferrer">Read OPEN-CHALLENGE.md</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Universal Integration</span>
+          <h2>Install &amp; Integrate Anywhere</h2>
+          <p>Drop Optimus-Prime into Windows workstations, Linux/macOS labs, shell automation pipelines, Python applications, or read-only CI workflows.</p>
+        </div>
+
+        <div class="glass-card install-shell reveal">
+          <div class="tab-bar" role="tablist" aria-label="Installation and integration options">
+            <button class="install-tab active" type="button" role="tab" aria-selected="true" data-install="windows">Windows</button>
+            <button class="install-tab" type="button" role="tab" aria-selected="false" data-install="unix">Linux / macOS</button>
+            <button class="install-tab" type="button" role="tab" aria-selected="false" data-install="cli">CLI Automation</button>
+            <button class="install-tab" type="button" role="tab" aria-selected="false" data-install="python">Python Library</button>
+            <button class="install-tab" type="button" role="tab" aria-selected="false" data-install="ci">CI / GitHub Actions</button>
+          </div>
+
+          <div class="install-body">
+            <p id="install-desc" class="install-desc"></p>
+            <div class="code-box">
+              <pre id="install-code" class="code-block mono"></pre>
+              <button class="copy-btn" type="button" data-copy-target="install-code">Copy</button>
+            </div>
+            <p id="install-note" class="install-note muted"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="assets/optimus-prime-logo.jpg" alt="Optimus-Prime Logo" width="44" height="44" class="brand-logo" />
+        <div>
+          <strong>Optimus-Prime</strong>
+          <p class="muted small">All Rights Reserved (Source-Available) &bull; Local-first defensive security prototype</p>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a>
+        <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/DEPLOY.md" target="_blank" rel="noopener noreferrer">DEPLOY.md</a>
+        <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/OPEN-CHALLENGE.md" target="_blank" rel="noopener noreferrer">OPEN-CHALLENGE.md</a>
+        <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>
+        <a href="https://github.com/dewangannitin858-create/Optimus-Prime/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">CONTRIBUTING.md</a>
+      </div>
+
+      <p class="footer-credit muted small">
+        Maintained by Nitin Kumar Dewangan (<a href="https://github.com/dewangannitin858-create" target="_blank" rel="noopener noreferrer">@dewangannitin858-create</a>) &bull; Zero telemetry, zero external assets, strict offline CSP.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

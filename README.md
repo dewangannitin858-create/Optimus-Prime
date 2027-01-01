@@ -12,13 +12,15 @@
   <a href="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml"><img src="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v0.3.0-0969da" alt="Version v0.3.0" /></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12+" /></a>
-  <a href="docs/cyber-arena-round7.md"><img src="https://img.shields.io/badge/Tests-270%20passed-2ea44f" alt="Tests: 270 passed" /></a>
+  <a href="docs/cyber-arena-round7.md"><img src="https://img.shields.io/badge/Tests-345%20passed-2ea44f" alt="Tests: 345 passed" /></a>
   <a href="docs/real-world-audit-round3.md"><img src="https://img.shields.io/badge/Bandit-0%20Medium%2FHigh-2ea44f" alt="Bandit: 0 Medium/High" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-6e7781" alt="License: All Rights Reserved (Source-Available)" /></a>
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick Start</a> &bull;
+  <a href="#showcase--testing-arena">Testing Arena</a> &bull;
+  <a href="OPEN-CHALLENGE.md">Open Challenge</a> &bull;
+  <a href="#install-on-any-computer-or-software">Install &amp; Integrate</a> &bull;
   <a href="DEPLOY.md">Download &amp; Deploy</a> &bull;
   <a href="docs/evaluator-guide.md">Evaluator Guide</a> &bull;
   <a href="#cli-reference">CLI</a> &bull;
@@ -39,6 +41,29 @@ Optimus-Prime focuses on **local-first, stdlib-first defensive engineering**:
 - **Fail-closed parsing & file handling:** Playbooks, integrity baselines, audit logs, JSONL event files, SBOM manifests, and container configs enforce size bounds, canonical checks, and symlink/junction/hard-link rejection.
 - **Minimal attack surface:** Runtime dependencies consist solely of Python `3.12+` stdlib and `PyYAML==6.0.3` (`pytest==9.2.0` for tests; `setuptools==80.9.0` for builds).
 - **Tamper-evident accountability:** Canonical SHA-256 hash-chained audit logs detect in-place edits/deletions and catch full local rewrites when checked against an independently stored off-host checkpoint.
+
+## Showcase & Testing Arena
+
+The standalone offline website in [`site/`](site/index.html) showcases the hardening timeline (Rounds 1–8), exact verification matrix, Open Challenge hub, universal install tabs, and a **client-side Testing Arena** (strict CSP, zero build step, zero external assets, zero network calls).
+
+- **Launch locally right away:** Open [`site/index.html`](site/index.html) directly in your browser, or serve only on loopback with `python -m http.server 8080 --bind 127.0.0.1 --directory site`.
+- **Deploy as a static site (no build command):**
+  - **GitHub Pages:** Publish the `site/` folder (zero build step; keep no secrets in `site/`).
+  - **Vercel:** Import the repository and set **Root Directory** to `site`, **Framework Preset** to `Other`, and leave Build Command empty.
+- **Open Challenge:** Read [`OPEN-CHALLENGE.md`](OPEN-CHALLENGE.md) to stress-test the real local `127.0.0.1` server across Tracks A–E and submit reproducible findings via the [Open Challenge Issue Form](https://github.com/dewangannitin858-create/Optimus-Prime/issues/new?template=open_challenge.yml) (critical issues go privately via [`SECURITY.md`](SECURITY.md)).
+
+## Install on Any Computer or Software
+
+See the full end-to-end **[Download & Deploy Guide (`DEPLOY.md`)](DEPLOY.md)** for Starting Point → Install → Verify → Stop.
+
+| Target Environment | Recommended Setup | Integration Interface |
+| --- | --- | --- |
+| **Windows (PowerShell, Python 3.12+)** | `python -m pip install -e ".[dev]"` then `scripts\deploy.ps1` / `scripts\verify.ps1` / `scripts\stop.ps1` | Local `127.0.0.1` HTTP API (`POST /v1/status`) + CLI |
+| **Linux / macOS (Bash, Python 3.12+)** | `python3 -m pip install -e ".[dev]"` then `./scripts/deploy.sh` / `./scripts/verify.sh` / `./scripts/stop.sh` (or `make deploy`) | Local `127.0.0.1` HTTP API + CLI + `Makefile` |
+| **VS Code / Dev Setup** | Python `3.12+` venv + `pyrightconfig.json` (see [`CONTRIBUTING.md`](CONTRIBUTING.md)) | Editable workspace + `pytest -v` |
+| **Other Software / Shell Scripts** | Invoke `optimus-prime` with `--json`, `--sbom`, `--audit-containers`, `--analyze-events`, or `--export-report` | Deterministic read-only JSON on stdout |
+| **Python Applications** | Import real exported symbols from `optimus_prime_doctor`, `optimus_prime_server`, `optimus_prime_deception`, `optimus_prime_litellm`, `optimus_prime_skillogy`, `optimus_prime_langgraph` | In-process library API (see [`site/index.html`](site/index.html#install)) |
+| **CI / CD Pipelines** | `permissions: contents: read`, SHA-pinned actions, `compileall`, `pytest -v`, `bandit`, `--audit-containers`, `--sbom` | Read-only verification gate (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)) |
 
 ## Download & Deploy
 
@@ -79,7 +104,7 @@ python -m bandit -r packages -ll -ii
 optimus-prime --audit-containers
 ```
 
-Verified baseline on `v0.3.0`: **270 passed, 0 failed, 0 skipped** (`pytest -v`), **0 Medium/High** Bandit findings (`4` Low informational `B404`/`B603` findings reviewed in [Round 3 report](docs/real-world-audit-round3.md)).
+Verified baseline on `main` (`v0.3.0` + Round 8 RFC 9112 suite): **345 passed, 0 failed, 0 skipped** (`pytest -v`), **0 Medium/High** Bandit findings (`4` Low informational `B404`/`B603` findings reviewed in [Round 3 report](docs/real-world-audit-round3.md)).
 
 ## CLI Reference
 
@@ -124,6 +149,8 @@ optimus-prime --audit-containers
 
 | Folder / File | Language | Contents |
 | --- | --- | --- |
+| `site/` | HTML / CSS / JS | Offline strict-CSP showcase website, browser Testing Arena simulator, Open Challenge hub, and install tabs (no build step, no external assets). |
+| `OPEN-CHALLENGE.md` | Markdown | Authorized local-only Open Challenge rules, Tracks A–E, triage criteria, and Hall of Fame. |
 | `policies/` | TOML | Fail-closed hardening limits ([`security-limits.toml`](policies/security-limits.toml)) validated by `optimus_prime_doctor.policy`. |
 | `scripts/` | PowerShell / Bash | Cross-platform start/verify/stop lifecycle scripts (`deploy.*`, `verify.*`, `stop.*`). |
 | `Makefile` | Make | Standardized targets (`install`, `deploy`, `verify`, `stop`, `test`, `audit`, `report`, `clean`). |
@@ -131,7 +158,7 @@ optimus-prime --audit-containers
 | `playbooks/` | YAML | Bundled [`normal-audit.yaml`](playbooks/normal-audit.yaml) (`OPT-NORM-001`) and schema/safety docs ([`playbooks/README.md`](playbooks/README.md)). |
 | `lab/` | YAML | Internal-only air-gapped Compose blueprint ([`lab/docker-compose.lab.yml`](lab/docker-compose.lab.yml); no published ports, host mounts, or Docker socket). |
 | `docs/` | Markdown | Verification runbook, air-gapped lab guide, and Round 1–7 hardening/audit reports. |
-| `tests/` | Python | `270` pytest checks including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, `R7-001`–`R7-013`, supply-chain, anomaly, container-audit, and AST-aware hygiene tests. |
+| `tests/` | Python | `345` pytest checks including `ATK-001`–`ATK-100`, `ARENA-001`–`ARENA-035`, `R7-001`–`R7-013`, 69 Round 8 RFC 9112 boundary tests, supply-chain, anomaly, container-audit, site/challenge smoke tests, and AST-aware hygiene tests. |
 
 > Compiled languages (Rust/Go/C) are intentionally deferred until CI cross-compilation toolchains are configured, avoiding broken or uncompiled stubs.
 
@@ -149,6 +176,8 @@ optimus-prime --audit-containers
 | **Round 6** (`v0.2.0`) | Stdlib-only static container/Podman/DB-init auditor (`--audit-containers`) and `v0.2.0` release bump | [CHANGELOG.md](CHANGELOG.md), [`container_audit.py`](packages/optimus-prime-doctor/src/optimus_prime_doctor/container_audit.py) |
 | **Evaluator Guide** (`v0.3.0`) | One-page problem statement, 3-minute demo, threat model, and honesty matrix | [docs/evaluator-guide.md](docs/evaluator-guide.md) |
 | **Round 7** (`v0.3.0`) | Policy-as-Code TOML, lifecycle scripts, Makefile, strict-CSP report viewer (`--export-report`), duplicate `Host` fix, CI shell checks | [docs/cyber-arena-round7.md](docs/cyber-arena-round7.md), [DEPLOY.md](DEPLOY.md) |
+| **Round 8** (`main`) | 69 RFC 9112 framing, `Host`, `Content-Type`, JSON, reserved-path, policy, and escaping boundary tests | [tests/test_defensive_validation.py](tests/test_defensive_validation.py) |
+| **Showcase & Challenge** (`main`) | Offline `site/` showcase + browser rule simulator, `OPEN-CHALLENGE.md`, and issue form template | [site/index.html](site/index.html), [OPEN-CHALLENGE.md](OPEN-CHALLENGE.md) |
 
 > **Audit checkpoints:** `optimus_prime_doctor.audit_log` exports a record count and head SHA-256 checkpoint. Store trusted checkpoints independently off-host; storing a checkpoint beside its log cannot detect a full local rewrite.
 

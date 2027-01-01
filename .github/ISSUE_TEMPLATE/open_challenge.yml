@@ -1,0 +1,80 @@
+name: Open Challenge Report
+description: Submit a reproducible local 127.0.0.1 bypass or defensive finding for the Optimus-Prime Open Challenge Arena
+title: "[Challenge]: "
+labels:
+  - challenge
+  - security-hardening
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Critical vulnerabilities:** Do **not** post live exploit chains, real credentials, or sensitive host data publicly. Use [`SECURITY.md`](../../SECURITY.md) (GitHub Private Vulnerability Reporting) for critical or high-impact issues first.
+        >
+        > Only findings reproduced locally against your own isolated `127.0.0.1` instance with synthetic data are accepted.
+
+  - type: dropdown
+    id: track
+    attributes:
+      label: Challenge Track
+      description: Select the primary track matching your finding.
+      options:
+        - "Track A — HTTP/1.1 Framing & Header Parsing"
+        - "Track B — Auth, JSON & Path Boundaries"
+        - "Track C — Policy-as-Code TOML Tampering"
+        - "Track D — Container / Podman / DB Auditor Evasion"
+        - "Track E — Redaction & Report Escaping"
+    validations:
+      required: true
+
+  - type: input
+    id: revision
+    attributes:
+      label: Commit SHA or Tag Tested
+      description: Exact commit hash or release tag (e.g., v0.3.0 or eb9732a).
+      placeholder: "v0.3.0 / eb9732a"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: OS & Python Version
+      description: Environment where the local reproduction ran.
+      placeholder: "Windows 11 / Python 3.12.10  or  Ubuntu 24.04 / Python 3.12.x"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Local 127.0.0.1 Reproduction Snippet
+      description: Minimal synthetic reproduction (no real secrets, credentials, or external targets).
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs. Actual Result
+      description: What defensive rule should have triggered, and what actually happened (status code, headers, redacted output, exception).
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggested_fix
+    attributes:
+      label: Suggested Fix (Optional)
+      description: Minimal defensive patch or regression-test idea.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: scope_confirmation
+    attributes:
+      label: Safety & Scope Confirmation
+      options:
+        - label: I tested strictly against my own isolated local `127.0.0.1` instance or temporary directory using synthetic data only.
+          required: true
+        - label: This report contains no real credentials, personal data, malware, or external targets, and I checked `SECURITY.md` for critical-issue private disclosure.
+          required: true
