@@ -34,6 +34,8 @@ _CRED_PREFIX_RE = re.compile(
 _SENSITIVE_KEY_RE = re.compile(
     r"(?i)(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|credential|pwd)"
 )
+_AUTHORIZATION_RE = re.compile(r"(?i)(authorization\s*:\s*(?:bearer|basic)\s+)[^\s,;]+")
+_COOKIE_REDACTION_RE = re.compile(r"(?i)((?:set-)?cookie\s*:\s*[^=\s]+=)[^\s,;]+")
 _ASSIGN_SECRET_RE = re.compile(
     r"""(?i)\b([A-Za-z0-9_]*(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|credential|pwd)[A-Za-z0-9_]*)\s*([:=])(?![-+?])\s*("[^"]*"|'[^']*'|[^\s;,]+)"""
 )
@@ -74,6 +76,8 @@ def _is_placeholder(raw_value: str) -> bool:
 def _redact_snippet(line: str) -> str:
     cleaned = _CONTROL_RE.sub("", line).strip()
     cleaned = _URI_CREDS_RE.sub(r"\1<redacted>@", cleaned)
+    cleaned = _AUTHORIZATION_RE.sub(r"\1<redacted>", cleaned)
+    cleaned = _COOKIE_REDACTION_RE.sub(r"\1<redacted>", cleaned)
     cleaned = _SQL_PASSWORD_RE.sub(r"\1 '<redacted>'", cleaned)
     cleaned = _ASSIGN_SECRET_RE.sub(r"\1\2<redacted>", cleaned)
     cleaned = _JWT_RE.sub("<jwt>", cleaned)

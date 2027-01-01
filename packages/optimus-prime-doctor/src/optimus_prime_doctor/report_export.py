@@ -115,9 +115,6 @@ def _write_regular_file(path: Path, content: str) -> None:
 def _find_assets_dir(repo_root: Path, assets_dir: str | Path | None) -> Path:
     if assets_dir is not None:
         return Path(assets_dir).resolve(strict=True)
-    candidate = repo_root / "assets"
-    if candidate.is_dir():
-        return candidate.resolve(strict=True)
     package_fallback = Path(__file__).resolve().parents[4] / "assets"
     if package_fallback.is_dir():
         return package_fallback.resolve(strict=True)

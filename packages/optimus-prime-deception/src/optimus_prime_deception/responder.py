@@ -21,6 +21,7 @@ _SECRET_ASSIGNMENT = re.compile(
 _BEARER_VALUE = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]+")
 _BASIC_VALUE = re.compile(r"(?i)\bbasic\s+[A-Za-z0-9._~+/=-]+")
 _JWT_TOKEN = re.compile(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*")
+_PEM_HEADER = re.compile(r"(?i)-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----|-----END (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----")
 _CRED_PREFIX = re.compile(
     r"\b(?:ghp_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16})\b"
 )
@@ -37,6 +38,7 @@ def _safe_label(value: str) -> str:
     value = _BEARER_VALUE.sub("Bearer <redacted>", value)
     value = _BASIC_VALUE.sub("Basic <redacted>", value)
     value = _JWT_TOKEN.sub("<jwt>", value)
+    value = _PEM_HEADER.sub("<pem-header>", value)
     value = _CRED_PREFIX.sub("<redacted>", value)
     value = _UNC_PATH.sub("<path>", value)
     value = _WINDOWS_PATH.sub("<path>", value)

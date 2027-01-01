@@ -67,6 +67,8 @@ def verify_bearer_token(header: str | None, expected_token: str) -> bool:
 def _valid_host_header(value: str) -> bool:
     if not value or value != value.strip() or any(ord(char) <= 32 or ord(char) == 127 for char in value):
         return False
+    if value.endswith("."):
+        return False
     if value.startswith("["):
         closing = value.find("]")
         if closing < 0:
