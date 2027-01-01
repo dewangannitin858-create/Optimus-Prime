@@ -12,7 +12,7 @@ Requires **Git** and **Python 3.12+**.
 ```powershell
 git clone https://github.com/dewangannitin858-create/Optimus-Prime.git
 cd Optimus-Prime
-git checkout v0.2.0   # or stay on main for unreleased Round 7 / v0.3.0-prep changes
+git checkout v0.3.0   # once tagged (previous tagged release is v0.2.0; or stay on main)
 python --version      # must report 3.12 or newer
 ```
 

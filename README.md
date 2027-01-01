@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml"><img src="https://github.com/dewangannitin858-create/Optimus-Prime/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v0.2.0-0969da" alt="Version v0.2.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-v0.3.0-0969da" alt="Version v0.3.0" /></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12+" /></a>
   <a href="docs/cyber-arena-round7.md"><img src="https://img.shields.io/badge/Tests-270%20passed-2ea44f" alt="Tests: 270 passed" /></a>
   <a href="docs/real-world-audit-round3.md"><img src="https://img.shields.io/badge/Bandit-0%20Medium%2FHigh-2ea44f" alt="Bandit: 0 Medium/High" /></a>
@@ -20,6 +20,7 @@
 <p align="center">
   <a href="#quick-start">Quick Start</a> &bull;
   <a href="DEPLOY.md">Download &amp; Deploy</a> &bull;
+  <a href="docs/evaluator-guide.md">Evaluator Guide</a> &bull;
   <a href="#cli-reference">CLI</a> &bull;
   <a href="#workspace-architecture">Architecture</a> &bull;
   <a href="#hardening-milestones--verification-reports">Security Reports</a> &bull;
@@ -28,7 +29,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Status — `v0.2.0` (Static & Loopback-Verified Defensive Prototype):** Optimus-Prime is not production-certified software. Diagnostics are **loopback-only** and **read-only**, containment and auto-patcher nodes are locked to **`dry_run=True`** (even when approved), and `DEEP` / `EXTREME` interfaces are intentionally **inert stubs**. No telemetry, tracking, or external LLM fallback is configured.
+> **Status — `v0.3.0` (Static & Loopback-Verified Defensive Prototype):** Optimus-Prime is not production-certified software. Diagnostics are **loopback-only** and **read-only**, containment and auto-patcher nodes are locked to **`dry_run=True`** (even when approved), and `DEEP` / `EXTREME` interfaces are intentionally **inert stubs**. No telemetry, tracking, or external LLM fallback is configured.
 
 ## Overview
 
@@ -78,7 +79,7 @@ python -m bandit -r packages -ll -ii
 optimus-prime --audit-containers
 ```
 
-Verified baseline on `v0.2.0` (`v0.3.0` prep): **270 passed, 0 failed, 0 skipped** (`pytest -v`), **0 Medium/High** Bandit findings (`4` Low informational `B404`/`B603` findings reviewed in [Round 3 report](docs/real-world-audit-round3.md)).
+Verified baseline on `v0.3.0`: **270 passed, 0 failed, 0 skipped** (`pytest -v`), **0 Medium/High** Bandit findings (`4` Low informational `B404`/`B603` findings reviewed in [Round 3 report](docs/real-world-audit-round3.md)).
 
 ## CLI Reference
 
@@ -108,7 +109,7 @@ optimus-prime --audit-containers
 
 ### Packages (`packages/`)
 
-| Package | Python Module | Role (`v0.2.0`) |
+| Package | Python Module | Role (`v0.3.0`) |
 | --- | --- | --- |
 | `packages/optimus-prime-cli` | `optimus_prime_cli` | Read-only loopback CLI (`optimus-prime`) for playbook audits, `--sbom`, `--analyze-events`, and `--audit-containers`. |
 | `packages/optimus-prime-skillogy` | `optimus_prime_skillogy` | Hardened YAML playbook loader (64 KiB cap, traversal/ADS/link/duplicate/merge-key rejection) and inert `DEEP`/`EXTREME` stubs. |
@@ -146,7 +147,8 @@ optimus-prime --audit-containers
 | **Round 4** (`v0.2.0`) | Loopback Cyber Arena (`ARENA-001`–`ARENA-035`): Slowloris timeout, CL.TE smuggling, truncated body, negative `Content-Length`, redaction fixes | [docs/cyber-arena-round4.md](docs/cyber-arena-round4.md) |
 | **Round 5** (`v0.2.0`) | `503` connection cap, ReDoS-safe redaction, explainable anomaly detector (`--analyze-events`), and Linux TCP `RST`/backlog fix | [docs/cyber-arena-round5.md](docs/cyber-arena-round5.md) |
 | **Round 6** (`v0.2.0`) | Stdlib-only static container/Podman/DB-init auditor (`--audit-containers`) and `v0.2.0` release bump | [CHANGELOG.md](CHANGELOG.md), [`container_audit.py`](packages/optimus-prime-doctor/src/optimus_prime_doctor/container_audit.py) |
-| **Round 7** (`v0.3.0` prep) | Policy-as-Code TOML, lifecycle scripts, Makefile, strict-CSP report viewer (`--export-report`), duplicate `Host` fix | [docs/cyber-arena-round7.md](docs/cyber-arena-round7.md), [DEPLOY.md](DEPLOY.md) |
+| **Evaluator Guide** (`v0.3.0`) | One-page problem statement, 3-minute demo, threat model, and honesty matrix | [docs/evaluator-guide.md](docs/evaluator-guide.md) |
+| **Round 7** (`v0.3.0`) | Policy-as-Code TOML, lifecycle scripts, Makefile, strict-CSP report viewer (`--export-report`), duplicate `Host` fix, CI shell checks | [docs/cyber-arena-round7.md](docs/cyber-arena-round7.md), [DEPLOY.md](DEPLOY.md) |
 
 > **Audit checkpoints:** `optimus_prime_doctor.audit_log` exports a record count and head SHA-256 checkpoint. Store trusted checkpoints independently off-host; storing a checkpoint beside its log cannot detect a full local rewrite.
 
@@ -165,5 +167,5 @@ optimus-prime --audit-containers
 - [Contributing Guide (`CONTRIBUTING.md`)](CONTRIBUTING.md) — setup, pre-PR gates, security rules, and assignment workflow
 - [Security Policy (`SECURITY.md`)](SECURITY.md) — defensive scope and private vulnerability reporting
 - [Code of Conduct (`CODE_OF_CONDUCT.md`)](CODE_OF_CONDUCT.md) — community expectations
-- [Changelog (`CHANGELOG.md`)](CHANGELOG.md) — `v0.2.0` and `v0.1.0` release history
+- [Changelog (`CHANGELOG.md`)](CHANGELOG.md) — `v0.3.0`, `v0.2.0`, and `v0.1.0` release history
 - [License (`LICENSE`)](LICENSE) — All Rights Reserved (Source-Available)

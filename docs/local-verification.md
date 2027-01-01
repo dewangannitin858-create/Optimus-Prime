@@ -1,16 +1,16 @@
 # Local Verification Runbook
 
-This runbook provides reproducible, evidence-based verification checks for **Optimus-Prime `v0.2.0`**. Every check is strictly local, read-only or temp-directory isolated, and requires zero external network calls or telemetry.
+This runbook provides reproducible, evidence-based verification checks for **Optimus-Prime `v0.3.0`**. Every check is strictly local, read-only or temp-directory isolated, and requires zero external network calls or telemetry.
 
 > [!NOTE]
-> These commands verify the `v0.2.0` hardened prototype as currently implemented. Do not run offensive tooling or target non-loopback hosts.
+> These commands verify the `v0.3.0` hardened prototype as currently implemented. Do not run offensive tooling or target non-loopback hosts.
 
 ## 1. Test & Static Hygiene Gate
 
 Run from the repository root (`D:\Optimus-Prime`) with Python `3.12+` and `python -m pip install -e ".[dev]"` installed:
 
 ```powershell
-# 1. Full test suite (expected baseline: 185 passed, 0 failed, 0 skipped)
+# 1. Full test suite (expected baseline: 270 passed, 0 failed, 0 skipped)
 pytest -v
 
 # 2. Bytecode compilation check across packages and tests
@@ -47,6 +47,8 @@ The `optimus-prime` CLI is **read-only** and restricted to `localhost` or loopba
 - `--json` (emit JSON output)
 - `--sbom` (print deterministic local supply-chain JSON manifest and exit without running host checks)
 - `--analyze-events PATH` (read-only behavioral anomaly analysis of a bounded local JSONL event file)
+- `--audit-containers [PATH]` (static read-only Dockerfile/Compose/Podman/gateway/DB-init policy audit; defaults to `.`)
+- `--export-report PATH` (write an offline, strict-CSP static HTML report summarizing container audit and SBOM data)
 
 > [!IMPORTANT]
 > **Relative `--playbook` path resolution:** [`load_playbook()`](../packages/optimus-prime-skillogy/src/optimus_prime_skillogy/loader.py) resolves relative paths beneath `<cwd>/playbooks`. From the repository root, pass `--playbook normal-audit.yaml` — passing `--playbook playbooks/normal-audit.yaml` resolves to `playbooks/playbooks/normal-audit.yaml` and fails closed with exit code `2` (`optimus-prime: error: playbook path must resolve to a file under playbooks/`).
@@ -164,10 +166,10 @@ tamper-evidence demo OK: True
 
 *(On POSIX shells, run the same Python body with `python - <<'EOF' ... EOF` or from a temporary `.py` file.)*
 
-## 4. Trust Boundary Reminder & `v0.2.0` Scope Limits
+## 4. Trust Boundary Reminder & `v0.3.0` Scope Limits
 
 - **Why on-host checkpoints fail against privileged rewrite:** A checkpoint (`record_count` + `head_sha256`) stored on the same host or writable filesystem as the audit log can be forged alongside the log by a root-level or privileged attacker. Trusted checkpoints must be persisted off-host in an independently controlled store to detect full local rewrites or tail truncation.
-- **Out of scope for `v0.2.0`:**
+- **Out of scope for `v0.3.0`:**
   - Live Linux Docker runtime execution (sandbox and lab Compose configs are statically audited only).
   - Dependency hash-locking and signed SBOM generation.
   - Container base image digest pinning (`packages/optimus-prime-sandbox/Dockerfile` currently uses `python:3.12.10-slim`).

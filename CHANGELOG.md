@@ -8,6 +8,35 @@ All notable changes to **Optimus-Prime** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2027-01-01
+
+Release bundling Round 7 polyglot hardening, cross-platform loopback lifecycle scripts, offline static reporting, CI shell-script checks, and evaluator documentation. All checks remain loopback-only and read-only, `containment_node` / `auto_patcher_node` remain locked to `dry_run=True`, and `DEEP` / `EXTREME` remain inert stubs.
+
+### Added
+
+- **Policy-as-Code (`policies/security-limits.toml`):** Stdlib `tomllib` loader `optimus_prime_doctor.policy` (`SecurityPolicy`, `DEFAULT_SECURITY_POLICY`, `load_security_policy`) enforcing hard ceilings, `loopback_only = true`, strict schema validation, and symlink/hard-link/size/UTF-8 rejection.
+- **Cross-platform deployment lifecycle & task runner:** Windows (`scripts/deploy.ps1`, `scripts/verify.ps1`, `scripts/stop.ps1`), POSIX (`scripts/deploy.sh`, `scripts/verify.sh`, `scripts/stop.sh`), shared loopback launcher (`scripts/serve_loopback.py`), standardized `Makefile`, `.gitignore` rule for `.runtime/`, and end-to-end `DEPLOY.md`.
+- **Offline strict-CSP static report viewer (`--export-report PATH`):** `assets/report-template.html`, `assets/report.css`, `assets/report.js`, and `optimus_prime_doctor.report_export` (`export_static_report`, `render_static_report_html`) using `default-src 'none'; script-src 'self'; style-src 'self';`, `textContent`-only DOM rendering, JSON HTML-escaping, and control-character stripping.
+- **Round 7 adversarial suite & reports:** Added `tests/test_cyber_arena_round7.py` (`R7-001`–`R7-013`, bringing total to `270` passing tests), `docs/cyber-arena-round7.md`, and the one-page reviewer guide `docs/evaluator-guide.md`.
+- **CI shell-script verification:** Added `bash -n scripts/*.sh` and LF-only (`\r`-free) check in `.github/workflows/ci.yml` without adding new GitHub Actions or weakening SHA pins/`permissions: contents: read`.
+- **Package metadata:** Added PEP 621 `authors` and `license` metadata matching `LICENSE` (`All Rights Reserved (Source-Available)`) in `pyproject.toml`.
+
+### Fixed
+
+- **Duplicate `Host` header acceptance (`R7-005`):** Rejected requests containing more than one `Host` header in `optimus_prime_server.api` with `400 {"error": "invalid_host_header"}` (RFC 9112 §7.2).
+- **Windows drive-root ADS false positive (`R7-013`):** Updated `report_export._validate_output_path()` to permit a valid leading drive root (`C:\`) while still rejecting `:` in any other segment.
+- **Bash `${VAR:-}` false positive in `--audit-containers`:** Refined `_ASSIGN_SECRET_RE` lookahead in `optimus_prime_doctor.container_audit` so parameter-expansion checks (`${OPTIMUS_PRIME_API_TOKEN:-}`) do not trigger `DB-002`.
+- **PowerShell `Start-Process` quoting & argv token hygiene:** Replaced inline `-c` launcher with `scripts/serve_loopback.py` and moved smoke-probe bearer tokens from argv to ephemeral env var `OPTIMUS_PRIME_PROBE_TOKEN`.
+
+### Known Limitations
+
+- `DOCKER-003` (medium): `packages/optimus-prime-sandbox/Dockerfile` uses `python:3.12.10-slim` without an immutable `@sha256:` digest pin pending manual registry lookup on a Docker host.
+- Container/Podman/DB-init checks are static-only until live Linux Docker execution is performed in an isolated VM.
+- `--sbom` generates a local integrity manifest, not a signed external CycloneDX/SPDX SBOM, and dependencies are version-pinned rather than hash-locked.
+- `containment_node` and `auto_patcher_node` remain locked to `dry_run=True`, `DEEP`/`EXTREME` remain inert stubs, and `SCAN_DEFAULT_CREDS` returns `not_executed`.
+- Heuristic anomaly detection (`--analyze-events`) is not a replacement for a full EDR/SIEM, OS firewall, or persistent endpoint daemon.
+- Independent third-party penetration testing remains required before production or high-assurance claims.
+
 ## [0.2.0] - 2026-12-30
 
 Phase 2 hardening release (`v0.2.0`). All checks remain loopback-only and read-only, `containment_node` / `auto_patcher_node` remain locked to `dry_run=True`, and `DEEP` / `EXTREME` remain inert stubs.

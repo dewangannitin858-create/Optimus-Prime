@@ -4,8 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "optimus-prime"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local-first defensive diagnostics and security hardening tools"
+authors = [{ name = "Nitin Kumar Dewangan" }]
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = ["PyYAML==6.0.3"]
 

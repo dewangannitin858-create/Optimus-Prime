@@ -30,6 +30,10 @@ jobs:
         run: python -m pip check
       - name: Compile source
         run: python -m compileall -q packages tests
+      - name: Validate shell scripts syntax and line endings
+        run: |
+          python -c "from pathlib import Path; bad = [str(p) for p in sorted(Path('scripts').glob('*.sh')) if b'\r' in p.read_bytes()]; assert not bad, f'CRLF found in shell scripts: {bad}'; print('shell LF check OK')"
+          bash -n scripts/*.sh
       - name: Validate sandbox config statically
         run: |
           python -c "from pathlib import Path; import re, yaml; root = Path('packages/optimus-prime-sandbox'); compose = yaml.safe_load((root / 'docker-compose.yml').read_text(encoding='utf-8')); assert isinstance(compose, dict) and compose.get('services'), 'invalid compose'; dockerfile = (root / 'Dockerfile').read_text(encoding='utf-8'); users = re.findall(r'^\s*USER\s+(\S+)', dockerfile, flags=re.MULTILINE); assert users and users[-1].split(':')[0].lower() not in {'root', '0'}, f'non-root USER missing: {users}'; print('sandbox static check OK:', users[-1])"
