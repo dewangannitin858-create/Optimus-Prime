@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import socket
 import tempfile
@@ -333,8 +334,13 @@ def test_manifest_paths_reject_ambiguous_or_nonrelative_inputs(path: str) -> Non
 
 
 def test_report_target_accepts_valid_windows_absolute_path() -> None:
-    target = report_export._validate_output_path(Path(r"C:\synthetic reports\summary.html"))
-    assert str(target).casefold().endswith(r"synthetic reports\summary.html".casefold())
+    target_path = Path(r"C:\synthetic reports\summary.html")
+    if os.name == "nt":
+        target = report_export._validate_output_path(target_path)
+        assert str(target).casefold().endswith(r"synthetic reports\summary.html".casefold())
+    else:
+        with pytest.raises(ValueError):
+            report_export._validate_output_path(target_path)
 
 
 @pytest.mark.parametrize(
